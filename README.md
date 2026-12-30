@@ -48,6 +48,11 @@ cd C:\hariom\project\cinebeats
 ```
 Open `http://127.0.0.1:8000` (register `http://127.0.0.1:8000/api/auth/callback` in your Spotify Developer Dashboard for local web OAuth).
 
+## Using Your Own Spotify Premium Account (No Host Premium Needed)
+CineBeats supports **two modes** directly in the web app:
+- **View on Spotify (No Premium / No Setup):** Every movie card, spotlight, album card, and the popup modal includes direct **View on Spotify** links to open soundtracks straight in Spotify.
+- **Bring Your Own Spotify Premium App (PKCE):** Click **Use Your Premium** → paste **only your own Spotify Client ID** (no Client Secret is requested or stored on CineBeats). Uses **Authorization Code with PKCE (`S256`)** so playlist creation, track search, and poster cover upload run under your own active Spotify Premium subscription and quota.
+
 ## Deploy on Vercel
 1. Add these **Environment Variables** in Vercel Project Settings:
    - `TMDB_API_KEY`

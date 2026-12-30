@@ -4,51 +4,96 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CineBeats — Movie Soundtrack Playlist Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
     <style>
       :root {
-        --bg: #080c11;
-        --panel: rgba(18, 25, 34, 0.82);
-        --panel-hover: rgba(25, 35, 48, 0.94);
-        --border: rgba(255, 255, 255, 0.08);
-        --border-active: rgba(29, 185, 84, 0.55);
-        --text: #f3f6fa;
-        --muted: #98a6b8;
-        --green: #1db954;
-        --green-hover: #22d360;
-        --cyan: #38bdf8;
-        --amber: #f59e0b;
-        --red: #ef4444;
+        --bg: #070a0f;
+        --bg-elevated: #0d131d;
+        --surface: #111824;
+        --surface-hover: #182233;
+        --border: rgba(255, 255, 255, 0.09);
+        --border-strong: rgba(255, 255, 255, 0.16);
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --muted-dim: #64748b;
+        --accent: #1db954;
+        --accent-hover: #22d360;
+        --accent-ink: #041108;
+        --accent-soft: rgba(29, 185, 84, 0.12);
+        --accent-border: rgba(29, 185, 84, 0.48);
+        --warn-bg: rgba(245, 158, 11, 0.1);
+        --warn-border: rgba(245, 158, 11, 0.36);
+        --warn-text: #fde68a;
+        --danger-bg: rgba(239, 68, 68, 0.11);
+        --danger-border: rgba(239, 68, 68, 0.4);
+        --danger-text: #fecaca;
+        --focus: #ffffff;
+        --radius-sm: 10px;
+        --radius-md: 14px;
+        --radius-lg: 20px;
+        --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       }
 
-      * {
+      *,
+      *::before,
+      *::after {
         box-sizing: border-box;
+      }
+
+      html {
+        color-scheme: dark;
       }
 
       body {
         margin: 0;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-        background:
-          radial-gradient(circle at 12% 10%, rgba(29, 185, 84, 0.14), transparent 36%),
-          radial-gradient(circle at 88% 8%, rgba(56, 189, 248, 0.12), transparent 34%),
-          var(--bg);
-        color: var(--text);
-        min-height: 100vh;
+        font-family: var(--font-sans);
+        font-size: 16px;
         line-height: 1.5;
+        color: var(--text);
+        background:
+          radial-gradient(ellipse 65% 45% at 15% 0%, rgba(29, 185, 84, 0.12), transparent 65%),
+          radial-gradient(ellipse 55% 40% at 90% 4%, rgba(67, 56, 202, 0.14), transparent 65%),
+          var(--bg);
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        border: 0;
       }
 
       .container {
-        width: min(1080px, 92vw);
+        width: min(1100px, 92vw);
         margin: 0 auto;
-        padding: 24px 0 64px;
+        padding: 20px 0 64px;
       }
 
+      /* Header */
       header {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 16px;
         flex-wrap: wrap;
-        padding-bottom: 20px;
+        padding-bottom: 18px;
         border-bottom: 1px solid var(--border);
       }
 
@@ -56,182 +101,306 @@
         display: flex;
         align-items: center;
         gap: 12px;
+        text-decoration: none;
+        color: inherit;
       }
 
       .brand-mark {
-        width: 40px;
-        height: 40px;
+        width: 42px;
+        height: 42px;
         border-radius: 12px;
-        background: linear-gradient(135deg, #1db954, #0ea5e9);
+        background: linear-gradient(135deg, #1db954 0%, #10b981 55%, #38bdf8 100%);
+        color: #041108;
         display: grid;
         place-items: center;
+        box-shadow: 0 8px 24px rgba(29, 185, 84, 0.25);
+        flex-shrink: 0;
+      }
+
+      .brand-title {
+        font-size: 18px;
         font-weight: 800;
-        color: #051109;
-        font-size: 19px;
-        box-shadow: 0 8px 24px rgba(29, 185, 84, 0.28);
-      }
-
-      .brand h1 {
-        font-size: 20px;
-        margin: 0;
         letter-spacing: -0.02em;
+        margin: 0;
+        line-height: 1.2;
       }
 
-      .brand p {
-        margin: 0;
+      .brand-sub {
         font-size: 12px;
         color: var(--muted);
+        margin: 0;
       }
 
-      .auth-area {
+      .header-actions {
         display: flex;
         align-items: center;
         gap: 10px;
+        flex-wrap: wrap;
       }
 
-      .user-pill {
-        display: flex;
+      .status-chip {
+        display: inline-flex;
         align-items: center;
         gap: 8px;
-        padding: 6px 12px 6px 8px;
+        min-height: 36px;
+        padding: 6px 12px;
         border-radius: 999px;
-        background: rgba(255, 255, 255, 0.05);
+        background: rgba(255, 255, 255, 0.04);
         border: 1px solid var(--border);
-        font-size: 13px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--muted);
       }
 
-      .user-pill img,
-      .user-dot {
-        width: 24px;
-        height: 24px;
+      .status-dot {
+        width: 8px;
+        height: 8px;
         border-radius: 50%;
-        object-fit: cover;
-        background: var(--green);
+        background: #f59e0b;
+        flex-shrink: 0;
       }
 
+      .status-dot.connected {
+        background: var(--accent);
+        box-shadow: 0 0 8px rgba(29, 185, 84, 0.7);
+      }
+
+      /* Buttons */
       button,
       .btn {
         appearance: none;
-        border: 0;
-        border-radius: 999px;
-        padding: 10px 18px;
+        font-family: inherit;
         font-size: 14px;
         font-weight: 600;
-        cursor: pointer;
-        text-decoration: none;
+        line-height: 1;
+        min-height: 44px;
+        padding: 0 18px;
+        border-radius: 999px;
+        border: 1px solid transparent;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 8px;
-        transition: transform 0.14s ease, background 0.14s ease, opacity 0.14s ease;
+        cursor: pointer;
+        text-decoration: none;
+        transition: background-color 180ms ease, border-color 180ms ease, transform 140ms ease, opacity 140ms ease;
       }
 
-      button:active,
+      button:active:not(:disabled),
       .btn:active {
         transform: scale(0.98);
       }
 
       button:disabled {
-        opacity: 0.45;
+        opacity: 0.5;
         cursor: not-allowed;
       }
 
       .btn-primary {
-        background: var(--green);
-        color: #051109;
+        background: var(--accent);
+        color: var(--accent-ink);
       }
 
       .btn-primary:hover:not(:disabled) {
-        background: var(--green-hover);
+        background: var(--accent-hover);
       }
 
-      .btn-ghost {
+      .btn-secondary {
         background: rgba(255, 255, 255, 0.06);
         color: var(--text);
+        border-color: var(--border);
+      }
+
+      .btn-secondary:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.12);
+        border-color: var(--border-strong);
+      }
+
+      .btn-spotify-link {
+        background: rgba(29, 185, 84, 0.1);
+        color: #86efac;
+        border-color: rgba(29, 185, 84, 0.3);
+        min-height: 40px;
+        padding: 0 14px;
+        font-size: 13px;
+      }
+
+      .btn-spotify-link:hover {
+        background: rgba(29, 185, 84, 0.18);
+        border-color: rgba(29, 185, 84, 0.55);
+      }
+
+      .btn-danger {
+        background: rgba(239, 68, 68, 0.14);
+        color: #fecaca;
+        border-color: rgba(239, 68, 68, 0.38);
+      }
+
+      .btn-danger:hover {
+        background: rgba(239, 68, 68, 0.24);
+      }
+
+      .icon-btn {
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.05);
         border: 1px solid var(--border);
+        color: var(--text);
       }
 
-      .btn-ghost:hover:not(:disabled) {
-        background: rgba(255, 255, 255, 0.11);
+      .icon-btn:hover {
+        background: rgba(255, 255, 255, 0.12);
       }
 
+      /* Hero */
       .hero {
         text-align: center;
-        padding: 42px 0 28px;
+        padding: 46px 0 30px;
       }
 
-      .hero h2 {
-        font-size: clamp(28px, 4.4vw, 44px);
-        line-height: 1.1;
-        margin: 0 0 12px;
-        letter-spacing: -0.03em;
+      .hero-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #bbf7d0;
+        background: var(--accent-soft);
+        border: 1px solid rgba(29, 185, 84, 0.28);
+        margin-bottom: 18px;
       }
 
-      .hero h2 span {
-        background: linear-gradient(90deg, #1db954, #38bdf8);
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
+      .hero h1 {
+        font-size: clamp(30px, 5vw, 48px);
+        font-weight: 800;
+        line-height: 1.08;
+        letter-spacing: -0.035em;
+        margin: 0 0 14px;
+      }
+
+      .hero h1 span {
+        color: var(--accent);
       }
 
       .hero p {
-        margin: 0 auto 24px;
-        max-width: 600px;
-        color: var(--muted);
+        margin: 0 auto 26px;
+        max-width: 620px;
         font-size: 15px;
+        color: var(--muted);
       }
 
       .search-bar {
         display: flex;
-        gap: 10px;
-        max-width: 640px;
+        align-items: center;
+        gap: 8px;
+        max-width: 660px;
         margin: 0 auto;
-        background: rgba(16, 22, 31, 0.9);
-        padding: 8px;
+        padding: 7px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-strong);
         border-radius: 999px;
-        border: 1px solid var(--border);
-        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      }
+
+      .search-icon {
+        display: inline-flex;
+        align-items: center;
+        padding-left: 14px;
+        color: var(--muted);
+        flex-shrink: 0;
       }
 
       .search-bar input {
         flex: 1;
+        min-width: 0;
+        min-height: 44px;
         background: transparent;
         border: 0;
-        outline: none;
         color: var(--text);
+        font-family: inherit;
         font-size: 15px;
-        padding: 8px 16px;
-        min-width: 0;
+        padding: 0 8px;
+      }
+
+      .search-bar input:focus-visible {
+        outline: none;
+      }
+
+      .search-bar:focus-within {
+        border-color: var(--accent-border);
+        box-shadow: 0 0 0 3px rgba(29, 185, 84, 0.16), 0 20px 50px rgba(0, 0, 0, 0.45);
       }
 
       .search-bar input::placeholder {
-        color: #6b7a8d;
+        color: var(--muted-dim);
       }
 
-      .banner {
-        margin: 18px auto 0;
-        padding: 14px 18px;
-        border-radius: 14px;
+      .hero-subactions {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+      }
+
+      .hero-hint {
         font-size: 13px;
+        color: var(--muted);
+      }
+
+      .hero-hint button {
+        background: transparent;
+        border: 0;
+        color: #86efac;
+        padding: 0 4px;
+        min-height: auto;
+        font-size: 13px;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      /* Banners */
+      .banner {
+        margin-top: 18px;
+        padding: 14px 16px;
+        border-radius: var(--radius-md);
         border: 1px solid var(--border);
-        background: var(--panel);
+        background: var(--surface);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-size: 13px;
+      }
+
+      .banner-body {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        flex: 1;
+        min-width: 240px;
       }
 
       .banner-warn {
-        border-color: rgba(245, 158, 11, 0.35);
-        background: rgba(245, 158, 11, 0.08);
-        color: #fde68a;
+        background: var(--warn-bg);
+        border-color: var(--warn-border);
+        color: var(--warn-text);
       }
 
       .banner-error {
-        border-color: rgba(239, 68, 68, 0.38);
-        background: rgba(239, 68, 68, 0.1);
-        color: #fecaca;
+        background: var(--danger-bg);
+        border-color: var(--danger-border);
+        color: var(--danger-text);
       }
 
       .banner-success {
-        border-color: rgba(29, 185, 84, 0.45);
-        background: rgba(29, 185, 84, 0.1);
+        background: var(--accent-soft);
+        border-color: var(--accent-border);
         color: #bbf7d0;
       }
 
@@ -244,41 +413,76 @@
         word-break: break-all;
       }
 
+      /* Workflow Stepper */
       .stepper {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 10px;
         margin: 26px 0;
       }
 
       .step {
-        background: rgba(255, 255, 255, 0.03);
+        background: rgba(255, 255, 255, 0.025);
         border: 1px solid var(--border);
-        border-radius: 14px;
+        border-radius: var(--radius-md);
         padding: 12px 14px;
-        font-size: 12px;
-        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: border-color 180ms ease, background-color 180ms ease;
       }
 
-      .step strong {
+      .step-num {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--muted);
+        display: grid;
+        place-items: center;
+        font-size: 12px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        flex-shrink: 0;
+      }
+
+      .step-text {
+        min-width: 0;
+      }
+
+      .step-text small {
         display: block;
-        color: var(--text);
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.25;
+      }
+
+      .step-text strong {
+        display: block;
         font-size: 13px;
-        margin-top: 2px;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .step.active {
-        border-color: var(--border-active);
-        background: rgba(29, 185, 84, 0.08);
+        border-color: var(--accent-border);
+        background: var(--accent-soft);
       }
 
+      .step.active .step-num {
+        background: var(--accent);
+        color: var(--accent-ink);
+      }
+
+      /* Sections */
       .section {
-        margin-top: 26px;
-        background: var(--panel);
+        margin-top: 22px;
+        background: var(--surface);
         border: 1px solid var(--border);
-        border-radius: 20px;
+        border-radius: var(--radius-lg);
         padding: 22px;
-        backdrop-filter: blur(12px);
       }
 
       .section-head {
@@ -286,12 +490,15 @@
         align-items: center;
         justify-content: space-between;
         gap: 12px;
+        flex-wrap: wrap;
         margin-bottom: 16px;
       }
 
-      .section-head h3 {
+      .section-head h2 {
         margin: 0;
-        font-size: 16px;
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
       }
 
       .muted {
@@ -299,43 +506,56 @@
         font-size: 13px;
       }
 
+      /* Movie Grid */
       .movie-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
         gap: 14px;
       }
 
       .movie-card {
-        background: rgba(255, 255, 255, 0.03);
+        background: var(--bg-elevated);
         border: 1px solid var(--border);
-        border-radius: 14px;
+        border-radius: var(--radius-md);
         overflow: hidden;
-        cursor: pointer;
-        text-align: left;
-        padding: 0;
         display: flex;
         flex-direction: column;
-        color: var(--text);
-        transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+        transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease;
       }
 
       .movie-card:hover {
         transform: translateY(-2px);
-        background: var(--panel-hover);
+        background: var(--surface-hover);
       }
 
       .movie-card.selected {
-        border-color: var(--green);
-        box-shadow: 0 0 0 2px rgba(29, 185, 84, 0.25);
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px rgba(29, 185, 84, 0.28);
+      }
+
+      .movie-select-btn {
+        appearance: none;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        padding: 0;
+        color: inherit;
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        flex: 1;
+        align-items: stretch;
+        cursor: pointer;
       }
 
       .poster-wrap {
         width: 100%;
         aspect-ratio: 2 / 3;
-        background: #131b26;
+        background: #0a0f17;
         display: grid;
         place-items: center;
-        color: var(--muted);
+        color: var(--muted-dim);
         font-size: 12px;
         overflow: hidden;
       }
@@ -348,56 +568,132 @@
       }
 
       .movie-meta {
-        padding: 10px 12px;
-        width: 100%;
+        padding: 10px 12px 8px;
       }
 
       .movie-title {
         font-weight: 600;
         font-size: 13px;
         line-height: 1.3;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
       }
 
       .movie-year {
         color: var(--muted);
         font-size: 12px;
         margin-top: 2px;
+        font-variant-numeric: tabular-nums;
       }
 
+      .movie-footer {
+        padding: 0 10px 10px;
+      }
+
+      .movie-footer a {
+        width: 100%;
+        min-height: 36px;
+        font-size: 12px;
+        padding: 0 10px;
+      }
+
+      /* Selected Movie Spotlight */
+      .spotlight {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        padding: 14px;
+        border-radius: var(--radius-md);
+        background: linear-gradient(135deg, rgba(29, 185, 84, 0.08), rgba(13, 19, 29, 0.9));
+        border: 1px solid rgba(29, 185, 84, 0.25);
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+      }
+
+      .spotlight img {
+        width: 60px;
+        height: 90px;
+        border-radius: 8px;
+        object-fit: cover;
+        background: #0a0f17;
+        flex-shrink: 0;
+      }
+
+      .spotlight-info {
+        flex: 1;
+        min-width: 200px;
+      }
+
+      .spotlight-info h3 {
+        margin: 0 0 4px;
+        font-size: 16px;
+      }
+
+      .spotlight-info p {
+        margin: 0;
+        font-size: 13px;
+        color: var(--muted);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .spotlight-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      /* Album List */
       .album-list {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
         gap: 12px;
       }
 
       .album-card {
         display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 10px;
-        border-radius: 14px;
-        background: rgba(255, 255, 255, 0.03);
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px;
+        border-radius: var(--radius-md);
+        background: var(--bg-elevated);
         border: 1px solid var(--border);
-        color: var(--text);
-        text-align: left;
-        cursor: pointer;
-        width: 100%;
+        transition: background-color 180ms ease, border-color 180ms ease;
       }
 
       .album-card:hover {
-        background: var(--panel-hover);
+        background: var(--surface-hover);
       }
 
       .album-card.selected {
-        border-color: var(--green);
+        border-color: var(--accent);
         background: rgba(29, 185, 84, 0.08);
+      }
+
+      .album-pick {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: transparent;
+        border: 0;
+        padding: 0;
+        border-radius: 8px;
+        color: var(--text);
+        text-align: left;
+        width: 100%;
+        justify-content: flex-start;
+        cursor: pointer;
       }
 
       .album-art {
         width: 58px;
         height: 58px;
         border-radius: 8px;
-        background: #131b26;
+        background: #0a0f17;
         object-fit: cover;
         flex-shrink: 0;
       }
@@ -418,22 +714,24 @@
       .album-sub {
         color: var(--muted);
         font-size: 12px;
+        margin-top: 3px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
 
+      /* Preview Section */
       .preview-grid {
         display: grid;
-        grid-template-columns: 220px 1fr;
+        grid-template-columns: 230px 1fr;
         gap: 20px;
         align-items: start;
       }
 
       .cover-preview {
-        background: rgba(255, 255, 255, 0.03);
+        background: var(--bg-elevated);
         border: 1px solid var(--border);
-        border-radius: 16px;
+        border-radius: var(--radius-md);
         padding: 14px;
         text-align: center;
       }
@@ -445,24 +743,26 @@
         border-radius: 10px;
         display: block;
         margin-bottom: 10px;
-        background: #131b26;
+        background: #0a0f17;
       }
 
       .tracks {
         list-style: none;
         padding: 0;
         margin: 0;
-        max-height: 310px;
+        max-height: 320px;
         overflow-y: auto;
         border: 1px solid var(--border);
-        border-radius: 12px;
+        border-radius: var(--radius-md);
+        background: var(--bg-elevated);
       }
 
       .tracks li {
         display: flex;
         justify-content: space-between;
+        align-items: center;
         gap: 12px;
-        padding: 9px 14px;
+        padding: 10px 14px;
         border-bottom: 1px solid var(--border);
         font-size: 13px;
       }
@@ -471,10 +771,31 @@
         border-bottom: 0;
       }
 
+      .track-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
       .track-num {
-        color: var(--muted);
+        color: var(--muted-dim);
         width: 24px;
-        display: inline-block;
+        font-variant-numeric: tabular-nums;
+        flex-shrink: 0;
+      }
+
+      .track-name {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .track-dur {
+        color: var(--muted);
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        flex-shrink: 0;
       }
 
       .create-bar {
@@ -493,6 +814,179 @@
         font-size: 13px;
         color: var(--muted);
         cursor: pointer;
+        min-height: 44px;
+      }
+
+      /* Accessible Native Dialog Modal (inspired by 21st.dev @ddoemonn Modal) */
+      dialog#spotifyModal {
+        width: min(580px, 94vw);
+        padding: 0;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-lg);
+        background: #0e141e;
+        color: var(--text);
+        box-shadow: 0 32px 80px rgba(0, 0, 0, 0.72);
+        overflow: hidden;
+      }
+
+      dialog#spotifyModal::backdrop {
+        background: rgba(3, 6, 12, 0.78);
+        backdrop-filter: blur(6px);
+      }
+
+      .modal-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 20px 22px 14px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .modal-header h2 {
+        margin: 0 0 4px;
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .modal-header p {
+        margin: 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .modal-tabs {
+        display: flex;
+        gap: 4px;
+        padding: 10px 22px 0;
+        border-bottom: 1px solid var(--border);
+        overflow-x: auto;
+      }
+
+      .modal-tab {
+        appearance: none;
+        background: transparent;
+        border: 0;
+        border-bottom: 2px solid transparent;
+        border-radius: 0;
+        color: var(--muted);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        min-height: 44px;
+        padding: 0 12px;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+
+      .modal-tab:hover {
+        color: var(--text);
+      }
+
+      .modal-tab[aria-selected="true"] {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+      }
+
+      .modal-body {
+        padding: 20px 22px;
+        max-height: 62vh;
+        overflow-y: auto;
+      }
+
+      .modal-panel[hidden] {
+        display: none;
+      }
+
+      .field {
+        margin-bottom: 14px;
+      }
+
+      .field label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+
+      .field input {
+        width: 100%;
+        min-height: 44px;
+        padding: 0 14px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-strong);
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-mono);
+        font-size: 13px;
+      }
+
+      .field-help {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 6px;
+      }
+
+      .copy-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--bg);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        padding: 6px 8px 6px 12px;
+        margin: 8px 0 12px;
+      }
+
+      .copy-row code {
+        flex: 1;
+        font-size: 12px;
+        color: #e2e8f0;
+        word-break: break-all;
+      }
+
+      .steps-list {
+        margin: 0;
+        padding-left: 18px;
+        display: grid;
+        gap: 10px;
+        font-size: 13px;
+        color: #cbd5e1;
+      }
+
+      .steps-list a {
+        color: #86efac;
+      }
+
+      .info-card {
+        padding: 14px;
+        border-radius: var(--radius-md);
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border);
+        margin-bottom: 14px;
+        font-size: 13px;
+      }
+
+      .action-stack {
+        display: grid;
+        gap: 10px;
+      }
+
+      .action-stack .btn {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .modal-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 14px 22px;
+        border-top: 1px solid var(--border);
+        background: rgba(0, 0, 0, 0.22);
+        flex-wrap: wrap;
       }
 
       .hidden {
@@ -500,19 +994,31 @@
       }
 
       footer {
-        margin-top: 38px;
+        margin-top: 40px;
         text-align: center;
         font-size: 12px;
         color: var(--muted);
+        display: grid;
+        gap: 6px;
+        justify-items: center;
       }
 
       footer a {
-        color: #b7c6d8;
+        color: #cbd5e1;
       }
 
-      @media (max-width: 720px) {
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+
+      @media (max-width: 760px) {
         .stepper {
-          grid-template-columns: repeat(2, 1fr);
+          grid-template-columns: repeat(2, minmax(0, 1fr));
         }
         .preview-grid {
           grid-template-columns: 1fr;
@@ -521,6 +1027,20 @@
           flex-direction: column;
           border-radius: 20px;
           padding: 10px;
+          align-items: stretch;
+        }
+        .search-icon {
+          display: none;
+        }
+      }
+
+      @media (max-width: 420px) {
+        .stepper {
+          grid-template-columns: 1fr;
+        }
+        .movie-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
         }
       }
     </style>
@@ -528,27 +1048,65 @@
   <body>
     <div class="container">
       <header>
-        <div class="brand">
-          <div class="brand-mark">♪</div>
-          <div>
-            <h1>CineBeats</h1>
-            <p>Movie → Official Spotify Soundtrack Playlist</p>
+        <a class="brand" href="/">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13" />
+              <circle cx="6" cy="18" r="3" />
+              <circle cx="18" cy="16" r="3" />
+            </svg>
           </div>
-        </div>
-        <div class="auth-area" id="authArea">
-          <a class="btn btn-primary" href="/api/auth/login" id="loginBtn">Connect Spotify</a>
+          <div>
+            <p class="brand-title">CineBeats</p>
+            <p class="brand-sub">Movie to Spotify Soundtrack</p>
+          </div>
+        </a>
+
+        <div class="header-actions">
+          <div class="status-chip" id="statusChip">
+            <span class="status-dot" id="statusDot" aria-hidden="true"></span>
+            <span id="statusLabel">Preview Mode • No Premium</span>
+          </div>
+          <button type="button" class="btn btn-secondary" id="openSettingsBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+            Spotify Setup
+          </button>
+          <button type="button" class="btn btn-primary" id="headerConnectBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="12" fill="currentColor" opacity="0.18" />
+              <path d="M17.2 10.6c-3.1-1.8-8.2-2-11.1-1.1-.5.1-1-.1-1.1-.6-.1-.5.1-1 .6-1.1 3.4-1 9-.8 12.6 1.3.4.3.6.8.3 1.3-.2.3-.8.5-1.3.2zm-.1 2.7c-.2.4-.7.5-1.1.3-2.6-1.6-6.5-2-9.5-1.1-.4.1-.9-.1-1-.5s.1-.9.5-1c3.5-1 7.8-.5 10.8 1.3.4.2.5.7.3 1zm-1.2 2.6c-.2.3-.6.4-.9.2-2.2-1.4-5-1.7-8.3-.9-.3.1-.7-.1-.8-.5-.1-.3.1-.7.5-.8 3.6-.8 6.7-.5 9.2 1.1.4.1.5.5.3.9z" fill="currentColor" />
+            </svg>
+            Use Your Premium
+          </button>
         </div>
       </header>
 
-      <div id="setupBanner" class="banner banner-warn hidden"></div>
-      <div id="statusBanner" class="banner hidden"></div>
+      <div id="statusBanner" class="banner hidden" role="status" aria-live="polite"></div>
 
       <section class="hero">
-        <h2>Turn any movie into a <span>Spotify playlist</span></h2>
+        <div class="hero-eyebrow">
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="12" fill="#1DB954" />
+            <path d="M17.2 10.6c-3.1-1.8-8.2-2-11.1-1.1-.5.1-1-.1-1.1-.6-.1-.5.1-1 .6-1.1 3.4-1 9-.8 12.6 1.3.4.3.6.8.3 1.3-.2.3-.8.5-1.3.2zm-.1 2.7c-.2.4-.7.5-1.1.3-2.6-1.6-6.5-2-9.5-1.1-.4.1-.9-.1-1-.5s.1-.9.5-1c3.5-1 7.8-.5 10.8 1.3.4.2.5.7.3 1zm-1.2 2.6c-.2.3-.6.4-.9.2-2.2-1.4-5-1.7-8.3-.9-.3.1-.7-.1-.8-.5-.1-.3.1-.7.5-.8 3.6-.8 6.7-.5 9.2 1.1.4.1.5.5.3.9z" fill="#000" />
+          </svg>
+          Works with or without Spotify Premium
+        </div>
+        <h1>Turn any movie into a <span>Spotify playlist</span></h1>
         <p>
-          Search a film via TMDB, match its official soundtrack on Spotify, compress the poster below 256 KB, and create the playlist with custom cover art in one click.
+          Search films via TMDB, open their soundtracks instantly on Spotify, or connect your own Spotify Premium app (PKCE, no Client Secret needed) to auto-build playlists with poster cover art.
         </p>
+
         <form class="search-bar" id="searchForm">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+          </span>
+          <label class="sr-only" for="movieInput">Movie name</label>
           <input
             type="text"
             id="movieInput"
@@ -557,43 +1115,69 @@
           />
           <button type="submit" class="btn btn-primary" id="searchBtn">Search Movie</button>
         </form>
+
+        <div class="hero-subactions">
+          <span class="hero-hint">
+            Have Spotify Premium?
+            <button type="button" id="inlineConnectTrigger">Connect your own Spotify Client ID</button>
+            • No Premium?
+            <button type="button" id="inlineViewTrigger">Browse directly on Spotify</button>
+          </span>
+        </div>
       </section>
 
-      <div class="stepper">
-        <div class="step active" id="step1">1. Input<strong>Search Movie</strong></div>
-        <div class="step" id="step2">2. TMDB Fetch<strong>Pick Poster &amp; Year</strong></div>
-        <div class="step" id="step3">3. Spotify Search<strong>Select Soundtrack</strong></div>
-        <div class="step" id="step4">4. Publish<strong>Create Playlist + Cover</strong></div>
+      <div class="stepper" aria-label="Soundtrack generation steps">
+        <div class="step active" id="step1">
+          <span class="step-num">1</span>
+          <span class="step-text"><small>Input</small><strong>Search Movie</strong></span>
+        </div>
+        <div class="step" id="step2">
+          <span class="step-num">2</span>
+          <span class="step-text"><small>TMDB</small><strong>Poster &amp; Year</strong></span>
+        </div>
+        <div class="step" id="step3">
+          <span class="step-num">3</span>
+          <span class="step-text"><small>Spotify</small><strong>Pick or View</strong></span>
+        </div>
+        <div class="step" id="step4">
+          <span class="step-num">4</span>
+          <span class="step-text"><small>Publish</small><strong>Playlist + Cover</strong></span>
+        </div>
       </div>
 
       <section class="section hidden" id="moviesSection">
         <div class="section-head">
-          <h3>Select Movie</h3>
-          <span class="muted" id="moviesHint">From TMDB</span>
+          <h2>Select a Movie</h2>
+          <span class="muted">From TMDB • Every movie includes a direct View on Spotify link</span>
         </div>
         <div class="movie-grid" id="movieGrid"></div>
       </section>
 
       <section class="section hidden" id="albumsSection">
         <div class="section-head">
-          <h3>Select Official Soundtrack</h3>
-          <span class="muted" id="albumsHint" style="display:inline-flex;align-items:center;gap:6px;">
-            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1DB954"/><path d="M17.2 10.6c-3.1-1.8-8.2-2-11.1-1.1-.5.1-1-.1-1.1-.6-.1-.5.1-1 .6-1.1 3.4-1 9-.8 12.6 1.3.4.3.6.8.3 1.3-.2.3-.8.5-1.3.2zm-.1 2.7c-.2.4-.7.5-1.1.3-2.6-1.6-6.5-2-9.5-1.1-.4.1-.9-.1-1-.5s.1-.9.5-1c3.5-1 7.8-.5 10.8 1.3.4.2.5.7.3 1zm-1.2 2.6c-.2.3-.6.4-.9.2-2.2-1.4-5-1.7-8.3-.9-.3.1-.7-.1-.8-.5-.1-.3.1-.7.5-.8 3.6-.8 6.7-.5 9.2 1.1.4.1.5.5.3.9z" fill="#000"/></svg>
-            Results from Spotify
+          <h2>Soundtrack Results</h2>
+          <span class="muted" style="display:inline-flex;align-items:center;gap:6px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="12" fill="#1DB954" />
+              <path d="M17.2 10.6c-3.1-1.8-8.2-2-11.1-1.1-.5.1-1-.1-1.1-.6-.1-.5.1-1 .6-1.1 3.4-1 9-.8 12.6 1.3.4.3.6.8.3 1.3-.2.3-.8.5-1.3.2zm-.1 2.7c-.2.4-.7.5-1.1.3-2.6-1.6-6.5-2-9.5-1.1-.4.1-.9-.1-1-.5s.1-.9.5-1c3.5-1 7.8-.5 10.8 1.3.4.2.5.7.3 1zm-1.2 2.6c-.2.3-.6.4-.9.2-2.2-1.4-5-1.7-8.3-.9-.3.1-.7-.1-.8-.5-.1-.3.1-.7.5-.8 3.6-.8 6.7-.5 9.2 1.1.4.1.5.5.3.9z" fill="#000" />
+            </svg>
+            Spotify Web API
           </span>
         </div>
+        <div id="selectedMovieSpotlight"></div>
+        <div id="albumFeedback"></div>
         <div class="album-list" id="albumList"></div>
       </section>
 
       <section class="section hidden" id="previewSection">
         <div class="section-head">
-          <h3 id="previewTitle">Playlist Preview</h3>
+          <h2 id="previewTitle">Playlist Preview</h2>
           <span class="muted" id="previewDuration"></span>
         </div>
         <div class="preview-grid">
           <div class="cover-preview">
-            <img id="coverImg" alt="Playlist cover preview" />
-            <div class="muted" id="coverCaption">Square JPEG &lt; 256 KB cover art</div>
+            <img id="coverImg" alt="Playlist cover art preview" />
+            <div class="muted" id="coverCaption">Square JPEG under 256 KB</div>
           </div>
           <div>
             <ul class="tracks" id="trackList"></ul>
@@ -602,47 +1186,212 @@
                 <input type="checkbox" id="publicToggle" />
                 Make playlist public
               </label>
-              <button class="btn btn-primary" id="createBtn">Create Playlist on Spotify</button>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <a class="btn btn-spotify-link" id="previewViewSpotifyLink" href="https://open.spotify.com" target="_blank" rel="noreferrer">View Album on Spotify</a>
+                <button type="button" class="btn btn-primary" id="createBtn">Create Playlist on Spotify</button>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       <section class="section hidden" id="resultSection">
-        <div class="banner banner-success" id="resultContent"></div>
+        <div class="banner banner-success" id="resultContent" style="margin-top:0;"></div>
       </section>
 
       <footer>
-        <div style="display:inline-flex;align-items:center;gap:6px;margin-bottom:6px;">
-          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1DB954"/><path d="M17.2 10.6c-3.1-1.8-8.2-2-11.1-1.1-.5.1-1-.1-1.1-.6-.1-.5.1-1 .6-1.1 3.4-1 9-.8 12.6 1.3.4.3.6.8.3 1.3-.2.3-.8.5-1.3.2zm-.1 2.7c-.2.4-.7.5-1.1.3-2.6-1.6-6.5-2-9.5-1.1-.4.1-.9-.1-1-.5s.1-.9.5-1c3.5-1 7.8-.5 10.8 1.3.4.2.5.7.3 1zm-1.2 2.6c-.2.3-.6.4-.9.2-2.2-1.4-5-1.7-8.3-.9-.3.1-.7-.1-.8-.5-.1-.3.1-.7.5-.8 3.6-.8 6.7-.5 9.2 1.1.4.1.5.5.3.9z" fill="#000"/></svg>
+        <div style="display:inline-flex;align-items:center;gap:6px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="12" fill="#1DB954" />
+            <path d="M17.2 10.6c-3.1-1.8-8.2-2-11.1-1.1-.5.1-1-.1-1.1-.6-.1-.5.1-1 .6-1.1 3.4-1 9-.8 12.6 1.3.4.3.6.8.3 1.3-.2.3-.8.5-1.3.2zm-.1 2.7c-.2.4-.7.5-1.1.3-2.6-1.6-6.5-2-9.5-1.1-.4.1-.9-.1-1-.5s.1-.9.5-1c3.5-1 7.8-.5 10.8 1.3.4.2.5.7.3 1zm-1.2 2.6c-.2.3-.6.4-.9.2-2.2-1.4-5-1.7-8.3-.9-.3.1-.7-.1-.8-.5-.1-.3.1-.7.5-.8 3.6-.8 6.7-.5 9.2 1.1.4.1.5.5.3.9z" fill="#000" />
+          </svg>
           <span>Powered by Spotify Web API (Personal Tier • non-commercial, owner + up to 5 allowlisted users) &amp; TMDB API</span>
         </div>
         <div>
-          Spotify data is cached briefly in memory only to stay within quota and is never used for ML/AI training. •
-          <a href="https://developer.spotify.com/terms" target="_blank" rel="noreferrer">Spotify Terms</a> •
+          Spotify data is cached briefly in memory only to stay within quota and never used for ML/AI training. •
+          <a href="https://developer.spotify.com/terms" target="_blank" rel="noreferrer">Terms</a> •
+          <a href="https://developer.spotify.com/business/apply" target="_blank" rel="noreferrer">Business Tier</a> •
           <a href="https://github.com/hariomgupta2596-source/cinebeats" target="_blank" rel="noreferrer">GitHub</a>
         </div>
       </footer>
     </div>
 
+    <!-- Accessible Native Tabbed Popup Modal -->
+    <dialog id="spotifyModal" aria-labelledby="modalTitle" aria-describedby="modalDesc">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalTitle">Connect Spotify</h2>
+          <p id="modalDesc">Use your own active Spotify Premium subscription via PKCE, or view soundtracks directly on Spotify.</p>
+        </div>
+        <button type="button" class="icon-btn" id="closeModalBtn" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-tabs" role="tablist" aria-label="Spotify connection options">
+        <button type="button" class="modal-tab" role="tab" id="tabBtnByo" aria-controls="panelByo" aria-selected="true">
+          Your Premium App
+        </button>
+        <button type="button" class="modal-tab" role="tab" id="tabBtnView" aria-controls="panelView" aria-selected="false">
+          View on Spotify
+        </button>
+        <button type="button" class="modal-tab" role="tab" id="tabBtnGuide" aria-controls="panelGuide" aria-selected="false">
+          Setup Guide
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div id="modalAlert" class="banner banner-warn hidden" style="margin:0 0 16px;"></div>
+
+        <!-- Tab 1: BYO Spotify Premium (PKCE, NO Client Secret) -->
+        <div class="modal-panel" role="tabpanel" id="panelByo" aria-labelledby="tabBtnByo">
+          <div id="connectedAccountCard" class="info-card hidden"></div>
+
+          <form id="pkceForm">
+            <div class="field">
+              <label for="pkceClientId">Your Spotify Client ID</label>
+              <input
+                type="text"
+                id="pkceClientId"
+                placeholder="Paste your 32-character Client ID"
+                autocomplete="off"
+                spellcheck="false"
+                required
+              />
+              <div class="field-help">
+                Uses <strong>Authorization Code with PKCE</strong> — no Client Secret is requested or stored on CineBeats. Your playlists and API quota run directly under your own Spotify Premium account.
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary" id="pkceSubmitBtn" style="width:100%;">
+              Connect with My Spotify App
+            </button>
+          </form>
+
+          <div class="info-card" style="margin-top:16px;margin-bottom:0;">
+            <strong>Why is this needed?</strong><br />
+            The host account does not have an active Spotify Premium subscription. Spotify’s Personal Tier returns <code>403 Forbidden</code> unless the connected app owner has Spotify Premium.
+          </div>
+        </div>
+
+        <!-- Tab 2: View on Spotify (No Premium / No API Needed) -->
+        <div class="modal-panel" role="tabpanel" id="panelView" aria-labelledby="tabBtnView" hidden>
+          <p class="muted" style="margin-top:0;">
+            No Spotify Premium subscription or API setup required — open any movie soundtrack straight in Spotify Web Player or the Spotify app.
+          </p>
+          <div class="field">
+            <label for="quickSpotifyQuery">Movie or soundtrack title</label>
+            <input type="text" id="quickSpotifyQuery" placeholder="e.g. Interstellar (2014)" />
+          </div>
+          <div class="action-stack" id="quickSpotifyActions">
+            <a class="btn btn-primary" id="viewSoundtrackBtn" href="https://open.spotify.com/search/movie%20soundtrack" target="_blank" rel="noreferrer">
+              <span>Search Soundtrack on Spotify</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                <polyline points="15 3 21 3 21 9" />
+                <line x1="10" y1="14" x2="21" y2="3" />
+              </svg>
+            </a>
+            <a class="btn btn-secondary" id="viewScoreBtn" href="https://open.spotify.com/search/original%20motion%20picture%20score" target="_blank" rel="noreferrer">
+              <span>Search Original Score on Spotify</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                <polyline points="15 3 21 3 21 9" />
+                <line x1="10" y1="14" x2="21" y2="3" />
+              </svg>
+            </a>
+            <a class="btn btn-secondary" href="https://open.spotify.com" target="_blank" rel="noreferrer">
+              <span>Open Spotify Web Player</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                <polyline points="15 3 21 3 21 9" />
+                <line x1="10" y1="14" x2="21" y2="3" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Tab 3: Setup Guide -->
+        <div class="modal-panel" role="tabpanel" id="panelGuide" aria-labelledby="tabBtnGuide" hidden>
+          <ol class="steps-list">
+            <li>
+              Sign in to the <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noreferrer">Spotify Developer Dashboard</a> using an account with active <strong>Spotify Premium</strong>.
+            </li>
+            <li>
+              Click <strong>Create app</strong>, pick <strong>Web API</strong>, and add this exact <strong>Redirect URI</strong> in <strong>Settings → Redirect URIs</strong>:
+              <div class="copy-row">
+                <code id="redirectUriText">https://cinebeats.vercel.app/api/auth/callback</code>
+                <button type="button" class="btn btn-secondary" id="copyRedirectBtn" style="min-height:36px;padding:0 12px;font-size:12px;">Copy</button>
+              </div>
+            </li>
+            <li>
+              Open <strong>User Management</strong> in your Spotify app and add your Spotify email (Personal Tier allows the owner + up to <strong>5 users</strong>).
+            </li>
+            <li>
+              Copy your <strong>Client ID</strong> (you do <em>not</em> need the Client Secret), switch to the <strong>Your Premium App</strong> tab, paste it, and authorize.
+            </li>
+          </ol>
+          <div class="info-card" style="margin-top:16px;margin-bottom:0;">
+            Need commercial use or more than 5 users? Apply for <a href="https://developer.spotify.com/business/apply" target="_blank" rel="noreferrer" style="color:#86efac;">Spotify Business Tier</a>.
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <span class="muted" style="font-size:12px;">Sessions use HMAC-signed HttpOnly cookies.</span>
+        <button type="button" class="btn btn-secondary" id="footerCloseBtn">Done</button>
+      </div>
+    </dialog>
+
     <script>
-      const SPOTIFY_ICON_SVG =
-        `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><circle cx="12" cy="12" r="12" fill="currentColor" opacity="0.18"/><path d="M17.2 10.6c-3.1-1.8-8.2-2-11.1-1.1-.5.1-1-.1-1.1-.6-.1-.5.1-1 .6-1.1 3.4-1 9-.8 12.6 1.3.4.3.6.8.3 1.3-.2.3-.8.5-1.3.2zm-.1 2.7c-.2.4-.7.5-1.1.3-2.6-1.6-6.5-2-9.5-1.1-.4.1-.9-.1-1-.5s.1-.9.5-1c3.5-1 7.8-.5 10.8 1.3.4.2.5.7.3 1zm-1.2 2.6c-.2.3-.6.4-.9.2-2.2-1.4-5-1.7-8.3-.9-.3.1-.7-.1-.8-.5-.1-.3.1-.7.5-.8 3.6-.8 6.7-.5 9.2 1.1.4.1.5.5.3.9z" fill="currentColor"/></svg>`;
+      const SPOTIFY_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><circle cx="12" cy="12" r="12" fill="currentColor" opacity="0.18"/><path d="M17.2 10.6c-3.1-1.8-8.2-2-11.1-1.1-.5.1-1-.1-1.1-.6-.1-.5.1-1 .6-1.1 3.4-1 9-.8 12.6 1.3.4.3.6.8.3 1.3-.2.3-.8.5-1.3.2zm-.1 2.7c-.2.4-.7.5-1.1.3-2.6-1.6-6.5-2-9.5-1.1-.4.1-.9-.1-1-.5s.1-.9.5-1c3.5-1 7.8-.5 10.8 1.3.4.2.5.7.3 1zm-1.2 2.6c-.2.3-.6.4-.9.2-2.2-1.4-5-1.7-8.3-.9-.3.1-.7-.1-.8-.5-.1-.3.1-.7.5-.8 3.6-.8 6.7-.5 9.2 1.1.4.1.5.5.3.9z" fill="currentColor"/></svg>`;
+
+      const EXTERNAL_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`;
 
       const state = {
         auth: null,
         selectedMovie: null,
         selectedAlbum: null,
         tracks: [],
+        lastOpener: null,
       };
 
       const el = (id) => document.getElementById(id);
+      const modal = el("spotifyModal");
+      const tabs = [
+        { btn: el("tabBtnByo"), panel: el("panelByo"), id: "byo" },
+        { btn: el("tabBtnView"), panel: el("panelView"), id: "view" },
+        { btn: el("tabBtnGuide"), panel: el("panelGuide"), id: "guide" },
+      ];
 
-      function showBanner(message, type = "warn", html = false) {
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatDuration(ms) {
+        const totalSec = Math.floor((ms || 0) / 1000);
+        const hrs = Math.floor(totalSec / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        if (hrs) return `${hrs} hr ${mins} min`;
+        return `${mins}:${String(secs).padStart(2, "0")}`;
+      }
+
+      function buildSpotifySearchUrl(query, suffix = "soundtrack") {
+        const full = `${String(query || "").trim()} ${suffix}`.trim();
+        return `https://open.spotify.com/search/${encodeURIComponent(full || "movie soundtrack")}`;
+      }
+
+      function showBanner(message, type = "warn", actionHtml = "") {
         const b = el("statusBanner");
         b.className = `banner banner-${type}`;
-        if (html) b.innerHTML = message;
-        else b.textContent = message;
+        b.innerHTML = `<div class="banner-body"><span>${message}</span></div>${actionHtml ? `<div style="display:flex;gap:8px;flex-wrap:wrap;">${actionHtml}</div>` : ""}`;
         b.classList.remove("hidden");
       }
 
@@ -656,22 +1405,128 @@
         }
       }
 
-      function formatDuration(ms) {
-        const totalSec = Math.floor((ms || 0) / 1000);
-        const hrs = Math.floor(totalSec / 3600);
-        const mins = Math.floor((totalSec % 3600) / 60);
-        const secs = totalSec % 60;
-        if (hrs) return `${hrs} hr ${mins} min`;
-        return `${mins}:${String(secs).padStart(2, "0")}`;
+      function selectTab(tabId) {
+        tabs.forEach((t) => {
+          const active = t.id === tabId;
+          t.btn.setAttribute("aria-selected", active ? "true" : "false");
+          t.btn.tabIndex = active ? 0 : -1;
+          t.panel.hidden = !active;
+        });
       }
 
-      function escapeHtml(str) {
-        return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
+      function updateQuickSpotifyLinks(queryText) {
+        const q = String(queryText || "").trim() || (state.selectedMovie ? `${state.selectedMovie.title} ${state.selectedMovie.year || ""}`.trim() : el("movieInput").value.trim());
+        el("quickSpotifyQuery").value = q;
+        el("viewSoundtrackBtn").href = buildSpotifySearchUrl(q, "soundtrack");
+        el("viewScoreBtn").href = buildSpotifySearchUrl(q, "original motion picture score");
       }
+
+      function openSpotifyModal(tabId = "byo", alertMessage = "", alertType = "warn") {
+        state.lastOpener = document.activeElement;
+        selectTab(tabId);
+        updateQuickSpotifyLinks();
+
+        const alertEl = el("modalAlert");
+        if (alertMessage) {
+          alertEl.className = `banner banner-${alertType}`;
+          alertEl.innerHTML = `<div class="banner-body"><span>${alertMessage}</span></div>`;
+          alertEl.classList.remove("hidden");
+        } else {
+          alertEl.classList.add("hidden");
+        }
+
+        if (!modal.open) modal.showModal();
+        const activeBtn = tabs.find((t) => t.id === tabId)?.btn;
+        if (activeBtn) activeBtn.focus();
+      }
+
+      function closeSpotifyModal() {
+        if (modal.open) modal.close();
+      }
+
+      modal.addEventListener("close", () => {
+        if (state.lastOpener && typeof state.lastOpener.focus === "function") {
+          state.lastOpener.focus();
+        }
+      });
+
+      modal.addEventListener("click", (e) => {
+        const rect = modal.getBoundingClientRect();
+        const inside =
+          rect.top <= e.clientY &&
+          e.clientY <= rect.top + rect.height &&
+          rect.left <= e.clientX &&
+          e.clientX <= rect.left + rect.width;
+        if (!inside) closeSpotifyModal();
+      });
+
+      tabs.forEach((t, idx) => {
+        t.btn.addEventListener("click", () => selectTab(t.id));
+        t.btn.addEventListener("keydown", (e) => {
+          let nextIdx = null;
+          if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+          else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+          else if (e.key === "Home") nextIdx = 0;
+          else if (e.key === "End") nextIdx = tabs.length - 1;
+          if (nextIdx !== null) {
+            e.preventDefault();
+            selectTab(tabs[nextIdx].id);
+            tabs[nextIdx].btn.focus();
+          }
+        });
+      });
+
+      el("closeModalBtn").addEventListener("click", closeSpotifyModal);
+      el("footerCloseBtn").addEventListener("click", closeSpotifyModal);
+      el("openSettingsBtn").addEventListener("click", () => openSpotifyModal("byo"));
+      el("headerConnectBtn").addEventListener("click", () => openSpotifyModal("byo"));
+      el("inlineConnectTrigger").addEventListener("click", () => openSpotifyModal("byo"));
+      el("inlineViewTrigger").addEventListener("click", () => openSpotifyModal("view"));
+
+      el("quickSpotifyQuery").addEventListener("input", (e) => {
+        const val = e.target.value.trim();
+        el("viewSoundtrackBtn").href = buildSpotifySearchUrl(val, "soundtrack");
+        el("viewScoreBtn").href = buildSpotifySearchUrl(val, "original motion picture score");
+      });
+
+      el("copyRedirectBtn").addEventListener("click", async () => {
+        const uri = el("redirectUriText").textContent.trim();
+        try {
+          await navigator.clipboard.writeText(uri);
+          el("copyRedirectBtn").textContent = "Copied";
+          setTimeout(() => (el("copyRedirectBtn").textContent = "Copy"), 1600);
+        } catch {
+          el("copyRedirectBtn").textContent = "Select & Copy";
+        }
+      });
+
+      el("pkceForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const clientId = el("pkceClientId").value.trim();
+        if (!clientId) return;
+
+        const btn = el("pkceSubmitBtn");
+        btn.disabled = true;
+        btn.textContent = "Redirecting to Spotify...";
+
+        try {
+          const res = await fetch("/api/auth/pkce/start", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ client_id: clientId }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || "Could not start Spotify PKCE login.");
+          window.location.href = data.auth_url;
+        } catch (err) {
+          const alertEl = el("modalAlert");
+          alertEl.className = "banner banner-error";
+          alertEl.textContent = err.message;
+          alertEl.classList.remove("hidden");
+          btn.disabled = false;
+          btn.textContent = "Connect with My Spotify App";
+        }
+      });
 
       async function loadAuthStatus() {
         try {
@@ -679,35 +1534,39 @@
           const data = await res.json();
           state.auth = data;
 
-          const missing = [];
-          if (!data.tmdb_configured) missing.push("<code>TMDB_API_KEY</code>");
-          if (!data.spotify_configured) {
-            missing.push("<code>SPOTIPY_CLIENT_ID</code>", "<code>SPOTIPY_CLIENT_SECRET</code>");
+          if (data.redirect_uri) {
+            el("redirectUriText").textContent = data.redirect_uri;
           }
 
-          if (missing.length) {
-            el("setupBanner").innerHTML =
-              `<strong>Setup required on Vercel:</strong> Add ${missing.join(", ")} in Vercel Project Settings → Environment Variables, then redeploy. ` +
-              `Add this Redirect URI in your Spotify Developer Dashboard: <code>${escapeHtml(data.redirect_uri)}</code>`;
-            el("setupBanner").classList.remove("hidden");
-          } else {
-            el("setupBanner").classList.add("hidden");
-          }
+          const dot = el("statusDot");
+          const label = el("statusLabel");
+          const connectBtn = el("headerConnectBtn");
+          const card = el("connectedAccountCard");
 
-          const authArea = el("authArea");
           if (data.authenticated && data.user) {
-            const avatar = data.user.image
-              ? `<img src="${escapeHtml(data.user.image)}" alt="" />`
-              : `<span class="user-dot"></span>`;
-            authArea.innerHTML =
-              `<div class="user-pill">${avatar}<span>${escapeHtml(data.user.display_name)}</span></div>` +
-              `<button class="btn btn-ghost" id="logoutBtn" type="button">Log out</button>`;
-            el("logoutBtn").addEventListener("click", async () => {
+            const modeText = data.auth_mode === "pkce" ? `Your App ••••${data.custom_client_id_tail || ""}` : "Server App";
+            dot.classList.add("connected");
+            label.textContent = `${data.user.display_name} (${modeText})`;
+            connectBtn.innerHTML = `${SPOTIFY_SVG}Spotify Connected`;
+            card.classList.remove("hidden");
+            card.innerHTML = `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                <div>
+                  <strong>Connected as ${escapeHtml(data.user.display_name)}</strong>
+                  <div class="muted" style="font-size:12px;">Mode: ${escapeHtml(modeText)} • PKCE secure session</div>
+                </div>
+                <button type="button" class="btn btn-danger" id="modalLogoutBtn" style="min-height:38px;padding:0 14px;font-size:13px;">Disconnect</button>
+              </div>`;
+            el("modalLogoutBtn").addEventListener("click", async () => {
               await fetch("/api/auth/logout", { method: "POST" });
-              loadAuthStatus();
+              card.classList.add("hidden");
+              await loadAuthStatus();
             });
           } else {
-            authArea.innerHTML = `<a class="btn btn-primary" href="/api/auth/login">${SPOTIFY_ICON_SVG}Connect Spotify</a>`;
+            dot.classList.remove("connected");
+            label.textContent = "Preview Mode • No Premium";
+            connectBtn.innerHTML = `${SPOTIFY_SVG}Use Your Premium`;
+            card.classList.add("hidden");
           }
         } catch (err) {
           console.error(err);
@@ -717,18 +1576,21 @@
       function handleQueryParams() {
         const params = new URLSearchParams(window.location.search);
         if (params.get("connected") === "1") {
-          showBanner("Connected to Spotify! Search for a movie to build your playlist.", "success");
+          showBanner("Connected to Spotify! Search for a movie to generate your playlist.", "success");
+          history.replaceState({}, "", "/");
+        } else if (params.get("setup") === "1") {
+          openSpotifyModal("byo", "Connect your own Spotify Premium app (Client ID only) to get started.");
           history.replaceState({}, "", "/");
         } else if (params.get("error")) {
-          const map = {
-            spotify_not_configured: "Add SPOTIPY_CLIENT_ID and SPOTIPY_CLIENT_SECRET in Vercel Environment Variables first.",
-            invalid_oauth_state: "OAuth state expired or mismatched. Please click Connect Spotify again.",
-            token_exchange_failed: "Spotify token exchange failed. Double-check your Redirect URI in Spotify Developer Dashboard.",
-            missing_access_token: "Spotify did not return an access token.",
-            spotify_forbidden_403: "Spotify denied access (403 Forbidden). Make sure this account is added on the app's User Management allowlist (max 5 users) and the app owner has Spotify Premium.",
-          };
           const code = params.get("error");
-          showBanner(map[code] || `Spotify auth error: ${code}`, "error");
+          const map = {
+            spotify_not_configured: "Add your own Spotify Client ID to connect via PKCE.",
+            invalid_oauth_state: "OAuth state expired or mismatched. Please try connecting again.",
+            token_exchange_failed: "Spotify token exchange failed. Check that your Redirect URI exactly matches the Setup Guide tab.",
+            missing_access_token: "Spotify did not return an access token.",
+            spotify_forbidden_403: "Spotify returned 403 Forbidden. Make sure this account has active Spotify Premium and is added on your app's User Management allowlist.",
+          };
+          openSpotifyModal("byo", map[code] || `Spotify error: ${escapeHtml(code)}`, "error");
           history.replaceState({}, "", "/");
         }
       }
@@ -737,6 +1599,7 @@
         e.preventDefault();
         const q = el("movieInput").value.trim();
         if (!q) return;
+
         clearBanner();
         el("resultSection").classList.add("hidden");
         el("albumsSection").classList.add("hidden");
@@ -754,14 +1617,14 @@
           const data = await res.json();
           if (!res.ok) throw new Error(data.detail || "Movie search failed.");
           if (!data.movies.length) {
-            showBanner(`No movies found on TMDB for "${q}".`, "warn");
+            showBanner(`No movies found on TMDB for "${escapeHtml(q)}".`, "warn", `<a class="btn btn-spotify-link" href="${buildSpotifySearchUrl(q)}" target="_blank" rel="noreferrer">${SPOTIFY_SVG}View on Spotify</a>`);
             el("moviesSection").classList.add("hidden");
             return;
           }
           renderMovies(data.movies);
           setStep(2);
         } catch (err) {
-          showBanner(err.message, "error");
+          showBanner(escapeHtml(err.message), "error");
         } finally {
           btn.disabled = false;
           btn.textContent = "Search Movie";
@@ -772,18 +1635,25 @@
         const grid = el("movieGrid");
         grid.innerHTML = "";
         movies.forEach((m) => {
-          const card = document.createElement("button");
-          card.type = "button";
+          const viewUrl = m.spotify_search_url || buildSpotifySearchUrl(`${m.title} ${m.year || ""}`);
+          const card = document.createElement("article");
           card.className = "movie-card";
           card.innerHTML = `
-            <div class="poster-wrap">
-              ${m.poster_url ? `<img src="${escapeHtml(m.poster_url)}" alt="${escapeHtml(m.title)}" loading="lazy" />` : "No Poster"}
-            </div>
-            <div class="movie-meta">
-              <div class="movie-title">${escapeHtml(m.title)}</div>
-              <div class="movie-year">${escapeHtml(m.year || "Unknown year")}</div>
+            <button type="button" class="movie-select-btn" aria-label="Select ${escapeHtml(m.title)}">
+              <div class="poster-wrap">
+                ${m.poster_url ? `<img src="${escapeHtml(m.poster_url)}" alt="${escapeHtml(m.title)} poster" loading="lazy" />` : "No Poster"}
+              </div>
+              <div class="movie-meta">
+                <div class="movie-title">${escapeHtml(m.title)}</div>
+                <div class="movie-year">${escapeHtml(m.year || "Unknown year")}</div>
+              </div>
+            </button>
+            <div class="movie-footer">
+              <a class="btn btn-spotify-link" href="${escapeHtml(viewUrl)}" target="_blank" rel="noreferrer">
+                ${SPOTIFY_SVG}View on Spotify
+              </a>
             </div>`;
-          card.addEventListener("click", () => selectMovie(m, card));
+          card.querySelector(".movie-select-btn").addEventListener("click", () => selectMovie(m, card));
           grid.appendChild(card);
         });
         el("moviesSection").classList.remove("hidden");
@@ -795,27 +1665,57 @@
         state.selectedMovie = movie;
         state.selectedAlbum = null;
         state.tracks = [];
+
         el("previewSection").classList.add("hidden");
         el("resultSection").classList.add("hidden");
         el("albumsSection").classList.remove("hidden");
-        el("albumList").innerHTML = `<div class="muted">Searching Spotify for "${escapeHtml(movie.title)}" soundtracks...</div>`;
+        el("albumList").innerHTML = "";
         clearBanner();
         setStep(3);
 
+        const viewUrl = movie.spotify_search_url || buildSpotifySearchUrl(`${movie.title} ${movie.year || ""}`);
+        el("selectedMovieSpotlight").innerHTML = `
+          <div class="spotlight">
+            ${movie.poster_url ? `<img src="${escapeHtml(movie.poster_url)}" alt="${escapeHtml(movie.title)} poster" />` : ""}
+            <div class="spotlight-info">
+              <h3>${escapeHtml(movie.title)}${movie.year ? ` (${escapeHtml(movie.year)})` : ""}</h3>
+              <p>${escapeHtml(movie.overview || "Selected from TMDB.")}</p>
+            </div>
+            <div class="spotlight-actions">
+              <a class="btn btn-spotify-link" href="${escapeHtml(viewUrl)}" target="_blank" rel="noreferrer">${SPOTIFY_SVG}View on Spotify ${EXTERNAL_SVG}</a>
+            </div>
+          </div>`;
+
+        el("albumFeedback").innerHTML = `<div class="muted">Searching Spotify Web API for "${escapeHtml(movie.title)}" soundtracks...</div>`;
+
         try {
-          const res = await fetch(
-            `/api/soundtracks?title=${encodeURIComponent(movie.title)}&year=${encodeURIComponent(movie.year || "")}`
-          );
+          const res = await fetch(`/api/soundtracks?title=${encodeURIComponent(movie.title)}&year=${encodeURIComponent(movie.year || "")}`);
           const data = await res.json();
-          if (!res.ok) throw new Error(data.detail || "Spotify soundtrack search failed.");
+          if (!res.ok) {
+            el("albumFeedback").innerHTML = `
+              <div class="banner banner-warn" style="margin-top:0;">
+                <div class="banner-body"><span>${escapeHtml(data.detail || "Spotify search unavailable.")}</span></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-primary" id="inlineByoBtn">Use Your Premium</button>
+                  <a class="btn btn-spotify-link" href="${escapeHtml(data.spotify_search_url || viewUrl)}" target="_blank" rel="noreferrer">${SPOTIFY_SVG}View on Spotify</a>
+                </div>
+              </div>`;
+            el("inlineByoBtn").addEventListener("click", () => {
+              openSpotifyModal("byo", escapeHtml(data.detail || "Connect your own Spotify Premium app."), "warn");
+            });
+            if (data.action === "open_byo_modal") {
+              openSpotifyModal("byo", escapeHtml(data.detail), "warn");
+            }
+            return;
+          }
+          el("albumFeedback").innerHTML = "";
           if (!data.albums.length) {
-            el("albumList").innerHTML = `<div class="muted">No soundtrack albums found on Spotify.</div>`;
+            el("albumFeedback").innerHTML = `<div class="muted">No soundtrack albums found via API. Try opening <a href="${escapeHtml(viewUrl)}" target="_blank" rel="noreferrer" style="color:#86efac;">Spotify search directly</a>.</div>`;
             return;
           }
           renderAlbums(data.albums);
         } catch (err) {
-          el("albumList").innerHTML = "";
-          showBanner(err.message, "error");
+          el("albumFeedback").innerHTML = `<div class="banner banner-error" style="margin-top:0;">${escapeHtml(err.message)}</div>`;
         }
       }
 
@@ -823,27 +1723,35 @@
         const list = el("albumList");
         list.innerHTML = "";
         albums.forEach((a) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "album-card";
-          btn.innerHTML = `
-            ${a.image_url ? `<img class="album-art" src="${escapeHtml(a.image_url)}" alt="" />` : `<div class="album-art"></div>`}
-            <div class="album-info">
-              <div class="album-name">${escapeHtml(a.name)}</div>
-              <div class="album-sub">${escapeHtml(a.artists)} • ${a.total_tracks} tracks${a.release_year ? ` • ${escapeHtml(a.release_year)}` : ""}</div>
+          const card = document.createElement("div");
+          card.className = "album-card";
+          card.innerHTML = `
+            <button type="button" class="album-pick" aria-label="Preview ${escapeHtml(a.name)}">
+              ${a.image_url ? `<img class="album-art" src="${escapeHtml(a.image_url)}" alt="" />` : `<div class="album-art"></div>`}
+              <div class="album-info">
+                <div class="album-name">${escapeHtml(a.name)}</div>
+                <div class="album-sub">${escapeHtml(a.artists)} • ${a.total_tracks} tracks${a.release_year ? ` • ${escapeHtml(a.release_year)}` : ""}</div>
+              </div>
+            </button>
+            <div style="display:flex;gap:8px;justify-content:space-between;">
+              <a class="btn btn-spotify-link" href="${escapeHtml(a.external_url)}" target="_blank" rel="noreferrer" style="flex:1;">
+                ${SPOTIFY_SVG}View on Spotify ${EXTERNAL_SVG}
+              </a>
             </div>`;
-          btn.addEventListener("click", () => selectAlbum(a, btn));
-          list.appendChild(btn);
+          card.querySelector(".album-pick").addEventListener("click", () => selectAlbum(a, card));
+          list.appendChild(card);
         });
       }
 
-      async function selectAlbum(album, btnEl) {
+      async function selectAlbum(album, cardEl) {
         document.querySelectorAll(".album-card").forEach((c) => c.classList.remove("selected"));
-        btnEl.classList.add("selected");
+        cardEl.classList.add("selected");
         state.selectedAlbum = album;
+
         el("previewSection").classList.remove("hidden");
         el("trackList").innerHTML = `<li class="muted">Loading tracklist...</li>`;
         el("resultSection").classList.add("hidden");
+        el("previewViewSpotifyLink").href = album.external_url || "https://open.spotify.com";
         clearBanner();
 
         const movieLabel = state.selectedMovie.year
@@ -858,28 +1766,36 @@
         try {
           const res = await fetch(`/api/albums/${encodeURIComponent(album.id)}/tracks`);
           const data = await res.json();
-          if (!res.ok) throw new Error(data.detail || "Could not load tracks.");
+          if (!res.ok) {
+            if (data.action === "open_byo_modal") {
+              openSpotifyModal("byo", escapeHtml(data.detail), "warn");
+            }
+            throw new Error(data.detail || "Could not load tracks.");
+          }
           state.tracks = data.tracks;
           el("previewDuration").textContent = `${data.tracks.length} tracks • ${formatDuration(data.total_duration_ms)}`;
           el("trackList").innerHTML = data.tracks
             .map(
               (t, i) => `
               <li>
-                <span><span class="track-num">${i + 1}</span>${escapeHtml(t.name)}</span>
-                <span class="muted">${formatDuration(t.duration_ms)}</span>
+                <span class="track-left">
+                  <span class="track-num">${i + 1}</span>
+                  <span class="track-name">${escapeHtml(t.name)}</span>
+                </span>
+                <span class="track-dur">${formatDuration(t.duration_ms)}</span>
               </li>`
             )
             .join("");
           setStep(4);
         } catch (err) {
           el("trackList").innerHTML = "";
-          showBanner(err.message, "error");
+          showBanner(escapeHtml(err.message), "error");
         }
       }
 
       el("createBtn").addEventListener("click", async () => {
         if (!state.auth?.authenticated) {
-          window.location.href = "/api/auth/login";
+          openSpotifyModal("byo", "Connect your own Spotify Premium app to save this playlist to your account.");
           return;
         }
         if (!state.selectedMovie || !state.selectedAlbum || !state.tracks.length) return;
@@ -904,25 +1820,29 @@
             }),
           });
           const data = await res.json();
-          if (res.status === 401) {
-            showBanner("Session expired — please reconnect your Spotify account.", "warn");
-            loadAuthStatus();
-            return;
+          if (!res.ok) {
+            if (data.action === "open_byo_modal") {
+              openSpotifyModal("byo", escapeHtml(data.detail), res.status === 401 ? "warn" : "error");
+              if (res.status === 401) loadAuthStatus();
+              return;
+            }
+            throw new Error(data.detail || "Playlist creation failed.");
           }
-          if (!res.ok) throw new Error(data.detail || "Playlist creation failed.");
 
           const coverNote = data.cover_uploaded
             ? `Cover uploaded (${data.cover_size_kb} KB Base64 JPEG).`
             : data.cover_error
-              ? `Playlist created without cover (${escapeHtml(data.cover_error)}).`
-              : "Playlist created without cover image.";
+              ? `Created without cover (${escapeHtml(data.cover_error)}).`
+              : "Created without cover image.";
 
           el("resultContent").innerHTML = `
-            <strong>Playlist created!</strong> ${escapeHtml(data.name)} (${data.track_count} tracks). ${coverNote}
-            ${data.url ? `<div style="margin-top:10px"><a class="btn btn-primary" href="${escapeHtml(data.url)}" target="_blank" rel="noreferrer">${SPOTIFY_ICON_SVG}Open in Spotify</a></div>` : ""}`;
+            <div class="banner-body">
+              <span><strong>Playlist created!</strong> ${escapeHtml(data.name)} (${data.track_count} tracks). ${coverNote}</span>
+            </div>
+            ${data.url ? `<a class="btn btn-primary" href="${escapeHtml(data.url)}" target="_blank" rel="noreferrer">${SPOTIFY_SVG}Open in Spotify ${EXTERNAL_SVG}</a>` : ""}`;
           el("resultSection").classList.remove("hidden");
         } catch (err) {
-          showBanner(err.message, "error");
+          showBanner(escapeHtml(err.message), "error");
         } finally {
           btn.disabled = false;
           btn.textContent = "Create Playlist on Spotify";

@@ -1,4 +1,12 @@
-"""CineBeats FastAPI web application (Spotify Personal Tier & Vercel serverless compliant)."""
+"""CineBeats FastAPI web application.
+
+Supports:
+- Server Spotify app (Authorization Code + Client Credentials fallback)
+- Bring-Your-Own Spotify Premium App via Authorization Code with PKCE (S256):
+  users paste only their own Client ID (no Client Secret sent to or stored by the server)
+- Graceful 403 / no-Premium fallback with direct open.spotify.com search links
+- Strict Spotify Personal Tier OpenAPI & error handling compliance
+"""
 
 from __future__ import annotations
 
@@ -7,12 +15,13 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
 import time
 from collections import OrderedDict
 from pathlib import Path
 from typing import Any, Callable, TypeVar
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
 import requests
 import spotipy
@@ -37,6 +46,7 @@ PUBLIC_DIR = BASE_DIR / "public"
 SESSION_COOKIE = "cinebeats_session"
 STATE_COOKIE = "cinebeats_oauth_state"
 ALLOWED_POSTER_PREFIX = "https://image.tmdb.org/"
+CLIENT_ID_PATTERN = re.compile(r"^[a-zA-Z0-9]{16,64}$")
 
 # Minimal short-lived in-memory caches strictly to reduce Personal Tier quota usage.
 CACHE_TTL_SECONDS = 300
@@ -48,7 +58,11 @@ _ephemeral_secret = secrets.token_hex(32)
 
 T = TypeVar("T")
 
-app = FastAPI(title="CineBeats", version="1.1.0")
+app = FastAPI(title="CineBeats", version="1.2.0")
+
+
+class PkceStartRequest(BaseModel):
+    client_id: str = Field(..., max_length=128)
 
 
 class CreatePlaylistRequest(BaseModel):
@@ -59,6 +73,13 @@ class CreatePlaylistRequest(BaseModel):
     album_artists: str = Field(default="", max_length=200)
     track_uris: list[str] = Field(..., min_length=1, max_length=200)
     public: bool = False
+
+
+def _spotify_search_url(title: str, year: str = "") -> str:
+    query = f"{title.strip()} soundtrack".strip()
+    if year.strip():
+        query = f"{title.strip()} {year.strip()} soundtrack"
+    return f"https://open.spotify.com/search/{quote(query)}"
 
 
 def _cache_get(cache: OrderedDict[Any, tuple[float, dict[str, Any]]], key: Any) -> dict[str, Any] | None:
@@ -142,20 +163,24 @@ def _tmdb_configured() -> bool:
     return bool(os.getenv("TMDB_API_KEY", "").strip())
 
 
+def _make_pkce_pair() -> tuple[str, str]:
+    verifier = base64.urlsafe_b64encode(secrets.token_bytes(48)).decode("ascii").rstrip("=")
+    digest = hashlib.sha256(verifier.encode("ascii")).digest()
+    challenge = base64.urlsafe_b64encode(digest).decode("ascii").rstrip("=")
+    return verifier, challenge
+
+
 def _make_spotify_client(access_token: str) -> spotipy.Spotify:
     # retries=0 / status_retries=0 prevents Spotipy from blindly retrying 429 QUOTA_EXCEEDED.
     return spotipy.Spotify(auth=access_token, retries=0, status_retries=0, requests_timeout=15)
 
 
 def _is_quota_exceeded(exc: spotipy.SpotifyException) -> bool:
-    """Detect QUOTA_EXCEEDED in a Spotify 429 response."""
     reason_raw = getattr(exc, "reason", None)
     if isinstance(reason_raw, str) and "QUOTA_EXCEEDED" in reason_raw.upper():
         return True
     msg = str(getattr(exc, "msg", "") or "")
-    if "QUOTA_EXCEEDED" in msg.upper():
-        return True
-    return False
+    return "QUOTA_EXCEEDED" in msg.upper()
 
 
 def _parse_retry_after(exc: spotipy.SpotifyException) -> int | None:
@@ -169,80 +194,99 @@ def _parse_retry_after(exc: spotipy.SpotifyException) -> int | None:
     return None
 
 
-def _spotify_error_to_http(exc: spotipy.SpotifyException) -> HTTPException:
-    """Map documented Spotify Web API HTTP errors to clear user-facing messages."""
+def _spotify_error_response(
+    exc: spotipy.SpotifyException,
+    spotify_search_url: str | None = None,
+) -> JSONResponse:
+    """Return structured JSON for documented Spotify Web API HTTP errors."""
     status = int(getattr(exc, "http_status", 502) or 502)
+    extra: dict[str, Any] = {}
+    if spotify_search_url:
+        extra["spotify_search_url"] = spotify_search_url
+
     if status == 400:
-        return HTTPException(
+        return JSONResponse(
+            {"detail": "Spotify rejected the request (400 Bad Request). Please verify your input.", "code": "bad_request", **extra},
             status_code=400,
-            detail="Spotify rejected the request (400 Bad Request). Please verify your input and try again.",
         )
     if status == 401:
-        return HTTPException(
+        return JSONResponse(
+            {"detail": "Spotify session expired or unauthorized (401). Please reconnect your Spotify account.", "code": "unauthorized", "action": "open_byo_modal", **extra},
             status_code=401,
-            detail="Spotify session expired or unauthorized (401). Please reconnect your Spotify account.",
         )
     if status == 403:
-        return HTTPException(
+        return JSONResponse(
+            {
+                "detail": (
+                    "The server's default Spotify app returned 403 Forbidden because it requires an active "
+                    "Spotify Premium owner subscription (or your account isn't on its allowlist). "
+                    "Connect your own Spotify Premium app (no Client Secret needed) or open the soundtrack directly on Spotify."
+                ),
+                "code": "spotify_forbidden_403",
+                "action": "open_byo_modal",
+                **extra,
+            },
             status_code=403,
-            detail=(
-                "Spotify denied access (403 Forbidden). For a Personal Tier app, check that: "
-                "(1) your Spotify account is added on the app's User Management allowlist (max 5 users), "
-                "(2) the app owner has an active Spotify Premium subscription, and "
-                "(3) the required permission scopes were granted."
-            ),
         )
     if status == 404:
-        return HTTPException(
+        return JSONResponse(
+            {"detail": "The requested Spotify album or playlist was not found (404).", "code": "not_found", **extra},
             status_code=404,
-            detail="The requested Spotify album or playlist was not found (404).",
         )
     if status == 429:
         if _is_quota_exceeded(exc):
-            return HTTPException(
+            return JSONResponse(
+                {
+                    "detail": (
+                        "Spotify Personal Tier quota exceeded (429 QUOTA_EXCEEDED). "
+                        "Automatic retries are paused to protect quota — use your own Spotify app or try again later."
+                    ),
+                    "code": "quota_exceeded",
+                    "action": "open_byo_modal",
+                    **extra,
+                },
                 status_code=429,
-                detail=(
-                    "Spotify Personal Tier quota exceeded (429 QUOTA_EXCEEDED). "
-                    "Automatic retries are paused to protect your account quota — please try again later."
-                ),
             )
         retry_after = _parse_retry_after(exc)
         wait_note = f"Please wait {retry_after} seconds" if retry_after else "Please wait a moment"
-        return HTTPException(
+        headers = {"Retry-After": str(retry_after)} if retry_after else None
+        return JSONResponse(
+            {"detail": f"Spotify rate limit reached (429). {wait_note} and try again.", "code": "rate_limited", **extra},
             status_code=429,
-            detail=f"Spotify rate limit reached (429 Too Many Requests). {wait_note} and try again.",
-            headers={"Retry-After": str(retry_after)} if retry_after else None,
+            headers=headers,
         )
     if status in (500, 502, 503):
-        return HTTPException(
+        return JSONResponse(
+            {"detail": f"Spotify is temporarily unavailable (HTTP {status}). Please try again shortly.", "code": "spotify_unavailable", **extra},
             status_code=502,
-            detail=f"Spotify is temporarily unavailable (HTTP {status}). Please try again shortly.",
         )
-    return HTTPException(
+    return JSONResponse(
+        {"detail": f"Spotify API error (HTTP {status}).", "code": "spotify_error", **extra},
         status_code=502,
-        detail=f"Spotify API error (HTTP {status}).",
     )
 
 
-def _call_spotify_safe(fn: Callable[[], T], max_retries: int = 2) -> T:
-    """Execute a Spotify API call; never retry QUOTA_EXCEEDED, honor short Retry-After."""
+def _call_spotify_safe(
+    fn: Callable[[], T],
+    max_retries: int = 2,
+    spotify_search_url: str | None = None,
+) -> tuple[T | None, JSONResponse | None]:
+    """Execute a Spotify call; never retry QUOTA_EXCEEDED, honor short Retry-After."""
     attempts = 0
     while True:
         try:
-            return fn()
+            return fn(), None
         except spotipy.SpotifyException as exc:
             if exc.http_status == 429 and not _is_quota_exceeded(exc) and attempts < max_retries:
                 retry_after = _parse_retry_after(exc) or 1
-                # Avoid hanging serverless requests on long Retry-After windows
                 if retry_after <= 5:
                     time.sleep(retry_after)
                     attempts += 1
                     continue
-            raise _spotify_error_to_http(exc)
+            return None, _spotify_error_response(exc, spotify_search_url=spotify_search_url)
 
 
 def _set_session_cookie(response: Response, request: Request, session: dict[str, Any]) -> None:
-    # Keep cookie alive for 7 days if a refresh token exists; otherwise match access token expiry.
     has_refresh = bool(session.get("refresh_token"))
     max_age = 7 * 24 * 3600 if has_refresh else max(60, int(session.get("expires_at", time.time() + 3600) - time.time()))
     session_copy = dict(session)
@@ -257,20 +301,39 @@ def _set_session_cookie(response: Response, request: Request, session: dict[str,
     )
 
 
-def _refresh_spotify_token(refresh_token: str) -> dict[str, Any] | None:
-    client_id = os.getenv("SPOTIPY_CLIENT_ID", "").strip()
-    client_secret = os.getenv("SPOTIPY_CLIENT_SECRET", "").strip()
-    if not client_id or not client_secret or not refresh_token:
+def _refresh_spotify_token(refresh_token: str, session: dict[str, Any]) -> dict[str, Any] | None:
+    if not refresh_token:
         return None
-    resp = requests.post(
-        "https://accounts.spotify.com/api/token",
-        auth=(client_id, client_secret),
-        data={
-            "grant_type": "refresh_token",
-            "refresh_token": refresh_token,
-        },
-        timeout=15,
-    )
+
+    flow = session.get("flow", "server")
+    if flow == "pkce":
+        client_id = str(session.get("client_id") or "").strip()
+        if not client_id:
+            return None
+        resp = requests.post(
+            "https://accounts.spotify.com/api/token",
+            data={
+                "grant_type": "refresh_token",
+                "refresh_token": refresh_token,
+                "client_id": client_id,
+            },
+            timeout=15,
+        )
+    else:
+        client_id = os.getenv("SPOTIPY_CLIENT_ID", "").strip()
+        client_secret = os.getenv("SPOTIPY_CLIENT_SECRET", "").strip()
+        if not client_id or not client_secret:
+            return None
+        resp = requests.post(
+            "https://accounts.spotify.com/api/token",
+            auth=(client_id, client_secret),
+            data={
+                "grant_type": "refresh_token",
+                "refresh_token": refresh_token,
+            },
+            timeout=15,
+        )
+
     if not resp.ok:
         return None
     data = resp.json()
@@ -280,7 +343,6 @@ def _refresh_spotify_token(refresh_token: str) -> dict[str, Any] | None:
 
 
 def _resolve_user_session(request: Request) -> tuple[dict[str, Any] | None, bool, bool]:
-    """Return (session, refreshed_flag, needs_clear_flag)."""
     session = _verify_payload(request.cookies.get(SESSION_COOKIE))
     if not session or not session.get("access_token"):
         return None, False, False
@@ -293,7 +355,7 @@ def _resolve_user_session(request: Request) -> tuple[dict[str, Any] | None, bool
     if not refresh_token:
         return None, False, True
 
-    refreshed = _refresh_spotify_token(str(refresh_token))
+    refreshed = _refresh_spotify_token(str(refresh_token), session)
     if not refreshed:
         return None, False, True
 
@@ -305,16 +367,20 @@ def _resolve_user_session(request: Request) -> tuple[dict[str, Any] | None, bool
     return new_session, True, False
 
 
-def _get_client_credentials_token() -> str:
+def _get_client_credentials_token() -> tuple[str | None, JSONResponse | None]:
     now = time.time()
     if _cc_token_cache["token"] and now < float(_cc_token_cache["expires_at"]) - 60:
-        return str(_cc_token_cache["token"])
+        return str(_cc_token_cache["token"]), None
     client_id = os.getenv("SPOTIPY_CLIENT_ID", "").strip()
     client_secret = os.getenv("SPOTIPY_CLIENT_SECRET", "").strip()
     if not client_id or not client_secret:
-        raise HTTPException(
+        return None, JSONResponse(
+            {
+                "detail": "Connect your own Spotify Premium app (Client ID only) to search soundtracks and create playlists.",
+                "code": "spotify_not_configured",
+                "action": "open_byo_modal",
+            },
             status_code=503,
-            detail="Spotify credentials are not configured yet. Add SPOTIPY_CLIENT_ID and SPOTIPY_CLIENT_SECRET in Vercel Environment Variables.",
         )
     resp = requests.post(
         "https://accounts.spotify.com/api/token",
@@ -324,30 +390,38 @@ def _get_client_credentials_token() -> str:
     )
     if not resp.ok:
         if resp.status_code == 429:
-            raise HTTPException(
+            return None, JSONResponse(
+                {
+                    "detail": "Spotify rate limit or quota reached. Connect your own Spotify Premium app or try again later.",
+                    "code": "quota_exceeded",
+                    "action": "open_byo_modal",
+                },
                 status_code=429,
-                detail="Spotify rate limit or quota reached while requesting an access token. Please try again later.",
             )
-        if resp.status_code in (400, 401):
-            raise HTTPException(
-                status_code=502,
-                detail="Spotify rejected Client ID/Secret. Check your credentials in Vercel Environment Variables.",
-            )
-        raise HTTPException(
+        return None, JSONResponse(
+            {
+                "detail": "Server Spotify credentials were rejected. Connect your own Spotify Premium app instead.",
+                "code": "spotify_credentials_rejected",
+                "action": "open_byo_modal",
+            },
             status_code=502,
-            detail=f"Could not obtain Spotify access token (HTTP {resp.status_code}).",
         )
     data = resp.json()
     _cc_token_cache["token"] = data["access_token"]
     _cc_token_cache["expires_at"] = now + float(data.get("expires_in", 3600))
-    return str(data["access_token"])
+    return str(data["access_token"]), None
 
 
-def _get_read_spotify_client(request: Request) -> tuple[spotipy.Spotify, dict[str, Any] | None, bool, bool]:
+def _get_read_spotify_client(
+    request: Request,
+) -> tuple[spotipy.Spotify | None, dict[str, Any] | None, bool, bool, JSONResponse | None]:
     session, refreshed, needs_clear = _resolve_user_session(request)
     if session and session.get("access_token"):
-        return _make_spotify_client(str(session["access_token"])), session, refreshed, needs_clear
-    return _make_spotify_client(_get_client_credentials_token()), None, False, needs_clear
+        return _make_spotify_client(str(session["access_token"])), session, refreshed, needs_clear, None
+    token, err = _get_client_credentials_token()
+    if err:
+        return None, None, False, needs_clear, err
+    return _make_spotify_client(str(token)), None, False, needs_clear, None
 
 
 @app.get("/", include_in_schema=False)
@@ -363,6 +437,7 @@ def health(request: Request) -> dict[str, Any]:
     return {
         "ok": True,
         "tier": "personal",
+        "supports_byo_pkce": True,
         "configured": {
             "tmdb": _tmdb_configured(),
             "spotify": _spotify_configured(),
@@ -375,10 +450,14 @@ def health(request: Request) -> dict[str, Any]:
 def auth_status(request: Request) -> JSONResponse:
     session, refreshed, needs_clear = _resolve_user_session(request)
     user = session.get("user") if session else None
+    custom_cid = str(session.get("client_id") or "") if session and session.get("flow") == "pkce" else ""
     payload = {
         "authenticated": bool(session and session.get("access_token")),
         "user": user,
+        "auth_mode": session.get("flow") if session else None,
+        "custom_client_id_tail": custom_cid[-4:] if len(custom_cid) >= 4 else None,
         "tier": "personal",
+        "supports_byo_pkce": True,
         "spotify_configured": _spotify_configured(),
         "tmdb_configured": _tmdb_configured(),
         "redirect_uri": _get_redirect_uri(request),
@@ -391,11 +470,56 @@ def auth_status(request: Request) -> JSONResponse:
     return response
 
 
+@app.post("/api/auth/pkce/start")
+def auth_pkce_start(request: Request, body: PkceStartRequest) -> JSONResponse:
+    """Start Authorization Code with PKCE using the user's OWN Spotify app Client ID (no secret needed)."""
+    client_id = body.client_id.strip()
+    if not CLIENT_ID_PATTERN.match(client_id):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid Spotify Client ID format. Copy the 32-character Client ID from your Spotify Developer Dashboard.",
+        )
+
+    state = secrets.token_urlsafe(24)
+    verifier, challenge = _make_pkce_pair()
+    redirect_uri = _get_redirect_uri(request)
+    params = {
+        "client_id": client_id,
+        "response_type": "code",
+        "redirect_uri": redirect_uri,
+        "scope": REQUIRED_SCOPES,
+        "state": state,
+        "code_challenge_method": "S256",
+        "code_challenge": challenge,
+        "show_dialog": "true",
+    }
+    auth_url = f"https://accounts.spotify.com/authorize?{urlencode(params)}"
+    response = JSONResponse({"auth_url": auth_url, "redirect_uri": redirect_uri})
+    response.set_cookie(
+        STATE_COOKIE,
+        _sign_payload(
+            {
+                "flow": "pkce",
+                "client_id": client_id,
+                "code_verifier": verifier,
+                "state": state,
+                "exp": time.time() + 600,
+            }
+        ),
+        max_age=600,
+        httponly=True,
+        samesite="lax",
+        secure=_is_https(request),
+    )
+    return response
+
+
 @app.get("/api/auth/login")
 def auth_login(request: Request) -> RedirectResponse:
+    """Start server-app OAuth (falls back to opening the BYO PKCE modal if server app isn't configured)."""
     client_id = os.getenv("SPOTIPY_CLIENT_ID", "").strip()
     if not _spotify_configured():
-        return RedirectResponse("/?error=spotify_not_configured", status_code=302)
+        return RedirectResponse("/?setup=1", status_code=302)
 
     state = secrets.token_urlsafe(24)
     redirect_uri = _get_redirect_uri(request)
@@ -413,7 +537,7 @@ def auth_login(request: Request) -> RedirectResponse:
     )
     response.set_cookie(
         STATE_COOKIE,
-        _sign_payload({"state": state, "exp": time.time() + 600}),
+        _sign_payload({"flow": "server", "state": state, "exp": time.time() + 600}),
         max_age=600,
         httponly=True,
         samesite="lax",
@@ -430,26 +554,45 @@ def auth_callback(
     error: str | None = None,
 ) -> RedirectResponse:
     if error:
-        return RedirectResponse(f"/?error={error}", status_code=302)
+        return RedirectResponse(f"/?error={quote(error)}", status_code=302)
 
     state_data = _verify_payload(request.cookies.get(STATE_COOKIE))
     if not code or not state or not state_data or not hmac.compare_digest(str(state_data.get("state", "")), state):
         return RedirectResponse("/?error=invalid_oauth_state", status_code=302)
 
-    client_id = os.getenv("SPOTIPY_CLIENT_ID", "").strip()
-    client_secret = os.getenv("SPOTIPY_CLIENT_SECRET", "").strip()
+    flow = str(state_data.get("flow", "server"))
     redirect_uri = _get_redirect_uri(request)
 
-    token_resp = requests.post(
-        "https://accounts.spotify.com/api/token",
-        auth=(client_id, client_secret),
-        data={
-            "grant_type": "authorization_code",
-            "code": code,
-            "redirect_uri": redirect_uri,
-        },
-        timeout=15,
-    )
+    if flow == "pkce":
+        client_id = str(state_data.get("client_id") or "").strip()
+        code_verifier = str(state_data.get("code_verifier") or "").strip()
+        if not client_id or not code_verifier:
+            return RedirectResponse("/?error=invalid_oauth_state", status_code=302)
+        token_resp = requests.post(
+            "https://accounts.spotify.com/api/token",
+            data={
+                "grant_type": "authorization_code",
+                "code": code,
+                "redirect_uri": redirect_uri,
+                "client_id": client_id,
+                "code_verifier": code_verifier,
+            },
+            timeout=15,
+        )
+    else:
+        client_id = os.getenv("SPOTIPY_CLIENT_ID", "").strip()
+        client_secret = os.getenv("SPOTIPY_CLIENT_SECRET", "").strip()
+        token_resp = requests.post(
+            "https://accounts.spotify.com/api/token",
+            auth=(client_id, client_secret),
+            data={
+                "grant_type": "authorization_code",
+                "code": code,
+                "redirect_uri": redirect_uri,
+            },
+            timeout=15,
+        )
+
     if not token_resp.ok:
         return RedirectResponse("/?error=token_exchange_failed", status_code=302)
 
@@ -477,6 +620,8 @@ def auth_callback(
         pass
 
     session_data: dict[str, Any] = {
+        "flow": flow,
+        "client_id": client_id if flow == "pkce" else "",
         "access_token": access_token,
         "refresh_token": refresh_token,
         "expires_at": time.time() + expires_in,
@@ -492,6 +637,7 @@ def auth_callback(
 def auth_logout() -> JSONResponse:
     response = JSONResponse({"ok": True})
     response.delete_cookie(SESSION_COOKIE)
+    response.delete_cookie(STATE_COOKIE)
     return response
 
 
@@ -518,6 +664,7 @@ def api_search_movies(q: str = Query(..., min_length=1, max_length=120)) -> dict
                 "year": m.year,
                 "overview": m.overview,
                 "poster_url": m.poster_url,
+                "spotify_search_url": _spotify_search_url(m.title, m.year),
             }
             for m in movies
         ]
@@ -530,15 +677,27 @@ def api_search_soundtracks(
     title: str = Query(..., min_length=1, max_length=160),
     year: str = Query(default="", max_length=10),
 ) -> JSONResponse:
+    search_url = _spotify_search_url(title, year)
     norm_key = (title.strip().lower(), year.strip())
     cached = _cache_get(_search_cache, norm_key)
     if cached is not None:
         return JSONResponse(cached)
 
-    sp, session, refreshed, needs_clear = _get_read_spotify_client(request)
-    albums = _call_spotify_safe(lambda: search_soundtrack_albums(sp, title.strip(), year.strip(), limit=10))
+    sp, session, refreshed, needs_clear, client_err = _get_read_spotify_client(request)
+    if client_err or sp is None:
+        return client_err or JSONResponse({"detail": "Spotify unavailable."}, status_code=502)
+
+    albums, err_resp = _call_spotify_safe(
+        lambda: search_soundtrack_albums(sp, title.strip(), year.strip(), limit=10),
+        spotify_search_url=search_url,
+    )
+    if err_resp:
+        if needs_clear:
+            err_resp.delete_cookie(SESSION_COOKIE)
+        return err_resp
 
     payload = {
+        "spotify_search_url": search_url,
         "albums": [
             {
                 "id": a.album_id,
@@ -546,11 +705,11 @@ def api_search_soundtracks(
                 "artists": a.artists,
                 "release_year": a.release_year,
                 "total_tracks": a.total_tracks,
-                "external_url": a.external_url,
+                "external_url": a.external_url or search_url,
                 "image_url": a.image_url or None,
             }
-            for a in albums[:6]
-        ]
+            for a in (albums or [])[:6]
+        ],
     }
     _cache_set(_search_cache, norm_key, payload)
 
@@ -568,8 +727,19 @@ def api_album_tracks(request: Request, album_id: str) -> JSONResponse:
     if cached is not None:
         return JSONResponse(cached)
 
-    sp, session, refreshed, needs_clear = _get_read_spotify_client(request)
-    tracks = _call_spotify_safe(lambda: get_album_tracks(sp, album_id))
+    sp, session, refreshed, needs_clear, client_err = _get_read_spotify_client(request)
+    if client_err or sp is None:
+        return client_err or JSONResponse({"detail": "Spotify unavailable."}, status_code=502)
+
+    album_url = f"https://open.spotify.com/album/{quote(album_id)}"
+    tracks, err_resp = _call_spotify_safe(
+        lambda: get_album_tracks(sp, album_id),
+        spotify_search_url=album_url,
+    )
+    if err_resp:
+        if needs_clear:
+            err_resp.delete_cookie(SESSION_COOKIE)
+        return err_resp
 
     items = [
         {
@@ -579,11 +749,13 @@ def api_album_tracks(request: Request, album_id: str) -> JSONResponse:
             "duration_ms": t.get("duration_ms") or 0,
             "track_number": t.get("track_number") or 0,
             "artists": ", ".join(a.get("name", "") for a in t.get("artists", [])),
+            "external_url": t.get("external_urls", {}).get("spotify", album_url),
         }
-        for t in tracks
+        for t in (tracks or [])
         if t.get("uri")
     ]
     payload = {
+        "album_url": album_url,
         "tracks": items,
         "total_duration_ms": sum(i["duration_ms"] for i in items),
     }
@@ -599,10 +771,16 @@ def api_album_tracks(request: Request, album_id: str) -> JSONResponse:
 
 @app.post("/api/playlists")
 def api_create_playlist(request: Request, body: CreatePlaylistRequest) -> JSONResponse:
+    search_url = _spotify_search_url(body.movie_title, body.movie_year)
     session, refreshed, needs_clear = _resolve_user_session(request)
     if not session or not session.get("access_token"):
         err = JSONResponse(
-            {"detail": "Connect your Spotify account first (or reconnect if your session expired)."},
+            {
+                "detail": "Connect your own Spotify Premium app (Client ID only) to create playlists on your account.",
+                "code": "unauthorized",
+                "action": "open_byo_modal",
+                "spotify_search_url": search_url,
+            },
             status_code=401,
         )
         if needs_clear:
@@ -634,7 +812,7 @@ def api_create_playlist(request: Request, body: CreatePlaylistRequest) -> JSONRe
         description += f" ({body.album_artists})"
 
     sp = _make_spotify_client(str(session["access_token"]))
-    playlist = _call_spotify_safe(
+    playlist, err_resp = _call_spotify_safe(
         lambda: create_soundtrack_playlist(
             sp=sp,
             name=playlist_name,
@@ -644,7 +822,10 @@ def api_create_playlist(request: Request, body: CreatePlaylistRequest) -> JSONRe
             cover_b64=cover_b64,
         ),
         max_retries=1,
+        spotify_search_url=search_url,
     )
+    if err_resp or playlist is None:
+        return err_resp or JSONResponse({"detail": "Playlist creation failed."}, status_code=502)
 
     payload = {
         "id": playlist.get("id"),
