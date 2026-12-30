@@ -33,6 +33,7 @@ class AlbumMatch:
     release_year: str
     total_tracks: int
     external_url: str
+    image_url: str = ""
 
 
 def create_spotify_client(open_browser: bool = True) -> spotipy.Spotify:
@@ -113,6 +114,7 @@ def search_soundtrack_albums(
     for album in ranked:
         artists = ", ".join(a.get("name", "") for a in album.get("artists", []))
         release_date = album.get("release_date") or ""
+        images = album.get("images") or []
         matches.append(
             AlbumMatch(
                 album_id=album["id"],
@@ -121,6 +123,7 @@ def search_soundtrack_albums(
                 release_year=release_date[:4],
                 total_tracks=album.get("total_tracks") or 0,
                 external_url=album.get("external_urls", {}).get("spotify", ""),
+                image_url=images[0]["url"] if images else "",
             )
         )
     return matches

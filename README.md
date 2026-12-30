@@ -41,9 +41,31 @@ python -m pip install -r requirements.txt
 ## Google Colab
 Open `soundtrack_generator.ipynb` in Google Colab. Set your secrets in Colab’s **Secrets** panel (`SPOTIPY_CLIENT_ID`, `SPOTIPY_CLIENT_SECRET`, `TMDB_API_KEY`) and run each cell in order. When Spotify redirects your browser to `http://127.0.0.1:8888/callback?code=...`, copy that full URL from your browser’s address bar and paste it into the Colab prompt.
 
+## Run Locally (Web App)
+```powershell
+cd C:\hariom\project\cinebeats
+.\.venv\Scripts\uvicorn.exe app:app --host 127.0.0.1 --port 8000 --reload
+```
+Open `http://127.0.0.1:8000` (register `http://127.0.0.1:8000/api/auth/callback` in your Spotify Developer Dashboard for local web OAuth).
+
+## Deploy on Vercel
+1. Add these **Environment Variables** in Vercel Project Settings:
+   - `TMDB_API_KEY`
+   - `SPOTIPY_CLIENT_ID`
+   - `SPOTIPY_CLIENT_SECRET`
+   - `SESSION_SECRET` *(optional random string for signing session cookies)*
+2. In your [Spotify Developer Dashboard](https://developer.spotify.com/dashboard), add your deployed **Redirect URI**:
+   ```
+   https://<your-vercel-domain>/api/auth/callback
+   ```
+3. Redeploy on Vercel after adding the environment variables.
+
 ## Project Structure
 ```
 cinebeats/
+├── app.py                        # FastAPI web app & serverless API (Vercel entrypoint)
+├── public/index.html             # Single-page web UI (served from Vercel CDN)
+├── vercel.json                   # Vercel function configuration
 ├── main.py                       # Interactive CLI entrypoint
 ├── tmdb_client.py                # TMDB movie search & poster URL helper
 ├── spotify_client.py             # Spotipy OAuth, album search, playlist & cover upload
