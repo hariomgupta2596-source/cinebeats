@@ -58,7 +58,8 @@ def create_spotify_client(open_browser: bool = True) -> spotipy.Spotify:
         scope=REQUIRED_SCOPES,
         open_browser=open_browser,
     )
-    return spotipy.Spotify(auth_manager=auth_manager)
+    # Disable blind retries so 429 QUOTA_EXCEEDED is never retried automatically.
+    return spotipy.Spotify(auth_manager=auth_manager, retries=0, status_retries=0, requests_timeout=15)
 
 
 def _score_album(album: dict, movie_title: str, movie_year: str) -> int:

@@ -76,6 +76,14 @@ cinebeats/
 └── .gitignore
 ```
 
+## Spotify Personal Tier Compliance
+- Built strictly against the [Personal Tier OpenAPI spec](https://developer.spotify.com/reference/web-api/open-api-schema-personal.yaml):
+  - `GET /v1/search`, `GET /v1/albums/{id}/tracks`, `GET /v1/me`, `POST /v1/me/playlists`, `POST /v1/playlists/{id}/items`, `PUT /v1/playlists/{id}/images`
+- Intended for personal, non-commercial use (app owner + up to 5 users added under **User Management** in the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard)). The app owner must have Spotify Premium. For commercial use or a wider audience, apply at [Spotify Business Tier](https://developer.spotify.com/business/apply).
+- Handles `429` safely: never auto-retries `QUOTA_EXCEEDED`, respects short `Retry-After` headers for burst rate limits, and uses a brief in-memory TTL cache to protect shared account quota.
+- Stores OAuth access and refresh tokens in HMAC-signed `HttpOnly` cookies, automatically refreshes expired tokens, and prompts re-authorization if refresh fails.
+- Follows the [Spotify Developer Terms](https://developer.spotify.com/terms) (minimal caching, never used for ML/AI training) and [Spotify Design Guidelines](https://developer.spotify.com/documentation/design) (Spotify logo attribution).
+
 ## Notes
-- Built for **Spotipy 2.26+** using Spotify’s updated 2026 Web API endpoints (`POST /v1/me/playlists` and `POST /v1/playlists/{id}/items`).
+- Built for **Spotipy 2.26+** with `retries=0, status_retries=0` so blind library retries cannot worsen `QUOTA_EXCEEDED`.
 - Never commit your `.env` file or `.cache` token file to Git.
