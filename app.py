@@ -432,6 +432,14 @@ def root() -> FileResponse:
     return FileResponse(index_path)
 
 
+@app.get("/black-hole.js", include_in_schema=False)
+def black_hole_js() -> FileResponse:
+    js_path = PUBLIC_DIR / "black-hole.js"
+    if not js_path.exists():
+        raise HTTPException(status_code=404, detail="black-hole.js not found.")
+    return FileResponse(js_path, media_type="application/javascript")
+
+
 @app.get("/api/health")
 def health(request: Request) -> dict[str, Any]:
     return {
