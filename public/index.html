@@ -13,21 +13,18 @@
     <style>
       :root {
         --bg: #05070a;
-        --bg-soft: #0a0f16;
-        --surface: #101620;
-        --surface-elevated: #151d29;
-        --border: rgba(255, 255, 255, 0.1);
-        --border-strong: rgba(255, 255, 255, 0.18);
+        --surface: rgba(16, 22, 32, 0.86);
+        --border: rgba(255, 255, 255, 0.11);
+        --border-strong: rgba(255, 255, 255, 0.2);
         --text: #f6f4ef;
         --muted: #9aa4b2;
         --muted-dim: #687385;
         --amber: #f5a64a;
-        --amber-soft: rgba(245, 166, 74, 0.14);
         --green: #1db954;
         --green-hover: #24d161;
         --green-ink: #041108;
-        --green-soft: rgba(29, 185, 84, 0.12);
-        --green-border: rgba(29, 185, 84, 0.45);
+        --green-soft: rgba(29, 185, 84, 0.13);
+        --green-border: rgba(29, 185, 84, 0.48);
         --printer-bg: #0c2b1f;
         --printer-bezel: #061812;
         --printer-edge: #1b4d38;
@@ -35,11 +32,11 @@
         --paper-ink: #171a16;
         --paper-muted: #5c5a52;
         --ivory: #f3e8ce;
-        --danger-bg: rgba(239, 68, 68, 0.12);
-        --danger-border: rgba(239, 68, 68, 0.42);
+        --danger-bg: rgba(239, 68, 68, 0.13);
+        --danger-border: rgba(239, 68, 68, 0.44);
         --danger-text: #fecaca;
-        --warn-bg: rgba(245, 158, 11, 0.12);
-        --warn-border: rgba(245, 158, 11, 0.38);
+        --warn-bg: rgba(245, 158, 11, 0.13);
+        --warn-border: rgba(245, 158, 11, 0.4);
         --warn-text: #fde68a;
         --radius-sm: 10px;
         --radius-md: 16px;
@@ -57,7 +54,6 @@
 
       html {
         color-scheme: dark;
-        scroll-behavior: smooth;
       }
 
       body {
@@ -68,6 +64,13 @@
         line-height: 1.5;
         overflow-x: hidden;
         -webkit-font-smoothing: antialiased;
+      }
+
+      body.bh-fallback {
+        background:
+          radial-gradient(ellipse 46% 10% at 50% 50%, rgba(255, 224, 168, 0.45), transparent 72%),
+          radial-gradient(circle at 50% 50%, #05070a 0 14%, rgba(245, 166, 74, 0.35) 16%, transparent 45%),
+          #05070a;
       }
 
       :focus-visible {
@@ -86,18 +89,61 @@
         border: 0;
       }
 
+      /* Fixed Full-Viewport Black Hole Canvas */
+      #blackHoleCanvas {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        display: block;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      .page-scrim {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        background: radial-gradient(circle at 50% 48%, transparent 18%, rgba(5, 7, 10, 0.56) 82%);
+      }
+
+      .scroll-rail {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 3px;
+        width: 100%;
+        z-index: 60;
+        pointer-events: none;
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .scroll-rail > span {
+        display: block;
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #f5a64a, #1db954);
+        box-shadow: 0 0 12px rgba(29, 185, 84, 0.65);
+      }
+
+      .page-layer {
+        position: relative;
+        z-index: 2;
+      }
+
       .wrap {
         width: min(1160px, 92vw);
         margin: 0 auto;
       }
 
-      /* Floating Orbit-Hero Pill Navbar */
+      /* Floating Pill Navbar */
       .site-nav {
         position: fixed;
         top: 16px;
         left: 0;
         right: 0;
-        z-index: 40;
+        z-index: 45;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -115,16 +161,15 @@
         display: inline-flex;
         align-items: center;
         gap: 10px;
-        padding: 8px 14px 8px 8px;
+        padding: 7px 14px 7px 7px;
         border-radius: 999px;
-        background: rgba(10, 14, 21, 0.78);
+        background: rgba(10, 14, 21, 0.8);
         border: 1px solid var(--border);
         backdrop-filter: blur(14px);
         color: var(--text);
         text-decoration: none;
         font-weight: 700;
         font-size: 14px;
-        letter-spacing: -0.02em;
       }
 
       .brand-mark {
@@ -143,7 +188,7 @@
         gap: 4px;
         padding: 5px;
         border-radius: 999px;
-        background: rgba(10, 14, 21, 0.76);
+        background: rgba(10, 14, 21, 0.78);
         border: 1px solid var(--border);
         backdrop-filter: blur(14px);
       }
@@ -222,35 +267,35 @@
       }
 
       .btn-glass {
-        background: rgba(14, 19, 28, 0.72);
+        background: rgba(14, 19, 28, 0.78);
         color: var(--text);
         border-color: var(--border);
         backdrop-filter: blur(12px);
       }
 
       .btn-glass:hover:not(:disabled) {
-        background: rgba(28, 36, 48, 0.85);
+        background: rgba(28, 36, 48, 0.9);
         border-color: var(--border-strong);
       }
 
       .btn-spotify {
-        background: rgba(29, 185, 84, 0.12);
+        background: rgba(29, 185, 84, 0.14);
         color: #86efac;
-        border-color: rgba(29, 185, 84, 0.34);
+        border-color: rgba(29, 185, 84, 0.36);
         min-height: 40px;
         padding: 0 14px;
         font-size: 13px;
       }
 
       .btn-spotify:hover {
-        background: rgba(29, 185, 84, 0.22);
-        border-color: rgba(29, 185, 84, 0.6);
+        background: rgba(29, 185, 84, 0.24);
+        border-color: rgba(29, 185, 84, 0.65);
       }
 
       .btn-danger {
         background: rgba(239, 68, 68, 0.14);
         color: #fecaca;
-        border-color: rgba(239, 68, 68, 0.4);
+        border-color: rgba(239, 68, 68, 0.42);
       }
 
       .icon-btn {
@@ -258,64 +303,43 @@
         min-height: 44px;
         padding: 0;
         border-radius: 50%;
-        background: rgba(255, 255, 255, 0.06);
+        background: rgba(12, 17, 25, 0.8);
         border: 1px solid var(--border);
         color: var(--text);
+        backdrop-filter: blur(12px);
       }
 
       .icon-btn:hover {
-        background: rgba(255, 255, 255, 0.13);
+        background: rgba(255, 255, 255, 0.14);
       }
 
-      /* Black Hole + Orbit Hero */
-      .hero-stage {
+      /* 1. Sticky Scroll-Shrink Hero Runway */
+      .hero-runway {
         position: relative;
-        min-height: min(92vh, 840px);
+        height: 190vh;
+      }
+
+      .hero-pin {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        width: 100%;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        padding: 120px 0 80px;
         overflow: hidden;
-        background: #05070a;
-      }
-
-      .hero-stage.bh-fallback {
-        background:
-          radial-gradient(ellipse 46% 10% at 50% 62%, rgba(255, 224, 168, 0.55), transparent 72%),
-          radial-gradient(circle at 50% 62%, #05070a 0 12%, rgba(245, 166, 74, 0.45) 14%, rgba(245, 166, 74, 0.06) 28%, transparent 55%),
-          #05070a;
-      }
-
-      #blackHoleCanvas {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        display: block;
-        z-index: 0;
-      }
-
-      .hero-scrim {
-        position: absolute;
-        inset: 0;
-        z-index: 1;
-        background: linear-gradient(
-          180deg,
-          rgba(5, 7, 10, 0.65) 0%,
-          rgba(5, 7, 10, 0.18) 38%,
-          rgba(5, 7, 10, 0.25) 68%,
-          rgba(5, 7, 10, 1) 100%
-        );
-        pointer-events: none;
+        padding: 84px 0 40px;
       }
 
       .hero-content {
         position: relative;
-        z-index: 3;
+        z-index: 5;
         text-align: center;
         width: min(820px, 92vw);
         margin: 0 auto;
+        transform-origin: center center;
+        will-change: transform, opacity, filter;
       }
 
       .hero-badge {
@@ -324,23 +348,23 @@
         gap: 8px;
         padding: 6px 14px;
         border-radius: 999px;
-        background: rgba(10, 14, 21, 0.72);
-        border: 1px solid rgba(245, 166, 74, 0.32);
+        background: rgba(10, 14, 21, 0.78);
+        border: 1px solid rgba(245, 166, 74, 0.34);
         color: #f9d8a7;
         font-size: 12px;
         font-weight: 600;
         backdrop-filter: blur(10px);
-        margin-bottom: 20px;
+        margin-bottom: 18px;
       }
 
       .hero-title {
         font-family: var(--font-display);
-        font-size: clamp(50px, 8.5vw, 96px);
+        font-size: clamp(48px, 8.2vw, 94px);
         font-weight: 400;
         line-height: 0.96;
         letter-spacing: -0.02em;
         margin: 0 0 18px;
-        text-shadow: 0 12px 48px rgba(0, 0, 0, 0.65);
+        text-shadow: 0 12px 48px rgba(0, 0, 0, 0.72);
       }
 
       .hero-title em {
@@ -349,14 +373,13 @@
       }
 
       .hero-lead {
-        max-width: 560px;
-        margin: 0 auto 28px;
+        max-width: 570px;
+        margin: 0 auto 26px;
         font-size: 15.5px;
-        color: #d6dce5;
-        text-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
+        color: #dce2ec;
+        text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
       }
 
-      /* Search bar inside Hero */
       .hero-search {
         display: flex;
         align-items: center;
@@ -365,15 +388,15 @@
         margin: 0 auto;
         padding: 7px;
         border-radius: 999px;
-        background: rgba(11, 16, 24, 0.84);
-        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(10, 15, 23, 0.86);
+        border: 1px solid rgba(255, 255, 255, 0.2);
         backdrop-filter: blur(16px);
         box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
       }
 
       .hero-search:focus-within {
         border-color: var(--green-border);
-        box-shadow: 0 0 0 3px rgba(29, 185, 84, 0.2), 0 24px 60px rgba(0, 0, 0, 0.6);
+        box-shadow: 0 0 0 3px rgba(29, 185, 84, 0.22), 0 24px 60px rgba(0, 0, 0, 0.6);
       }
 
       .hero-search-icon {
@@ -400,7 +423,7 @@
       }
 
       .hero-search input::placeholder {
-        color: #8490a2;
+        color: #8b97a8;
       }
 
       .quick-chips {
@@ -409,7 +432,7 @@
         justify-content: center;
         flex-wrap: wrap;
         gap: 8px;
-        margin-top: 16px;
+        margin-top: 15px;
       }
 
       .chip {
@@ -418,109 +441,172 @@
         font-size: 12.5px;
         font-weight: 500;
         border-radius: 999px;
-        background: rgba(10, 14, 21, 0.68);
+        background: rgba(10, 14, 21, 0.72);
         border: 1px solid var(--border);
-        color: #dce3ed;
+        color: #e2e8f0;
         backdrop-filter: blur(10px);
       }
 
       .chip:hover {
-        background: rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.14);
         border-color: var(--border-strong);
       }
 
-      /* Orbit Hero Floating Cue Cards & Rotating Stamp */
+      .scroll-cue {
+        position: absolute;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 5;
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        color: rgba(246, 244, 239, 0.72);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        pointer-events: none;
+      }
+
+      /* Playable Scattered Soundtrack Orbit Cards */
       .orbit-layer {
         position: absolute;
         inset: 0;
-        z-index: 2;
+        z-index: 6;
         pointer-events: none;
       }
 
       .orbit-card {
         position: absolute;
-        width: 196px;
-        padding: 12px 14px;
+        width: 238px;
+        padding: 11px 13px;
         border-radius: 16px;
-        background: rgba(13, 18, 26, 0.72);
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        backdrop-filter: blur(14px);
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        background: rgba(11, 16, 24, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(16px);
+        box-shadow: 0 20px 52px rgba(0, 0, 0, 0.58);
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 11px;
+        text-align: left;
+        color: var(--text);
+        cursor: pointer;
+        pointer-events: auto;
+        overflow: hidden;
+        transform-origin: center center;
+        will-change: transform, opacity, filter;
+        min-height: 62px;
+        transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
       }
 
-      .orbit-dot {
-        width: 34px;
-        height: 34px;
-        border-radius: 10px;
+      .orbit-card:hover {
+        background: rgba(20, 28, 40, 0.94);
+        border-color: rgba(29, 185, 84, 0.55);
+      }
+
+      .orbit-card[aria-pressed="true"] {
+        border-color: var(--green);
+        background: rgba(12, 32, 22, 0.92);
+        box-shadow: 0 20px 52px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(29, 185, 84, 0.45), 0 0 28px rgba(29, 185, 84, 0.22);
+      }
+
+      .orbit-play {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
         display: grid;
         place-items: center;
         flex-shrink: 0;
-        color: #041108;
+        color: #051109;
       }
 
-      .orbit-card strong {
+      .orbit-meta {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .orbit-meta strong {
         display: block;
-        font-size: 12.5px;
-        color: var(--text);
+        font-size: 13px;
         line-height: 1.2;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
-      .orbit-card small {
+      .orbit-meta small {
         display: block;
         font-size: 11px;
         color: var(--muted);
         font-family: var(--font-mono);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-top: 2px;
       }
 
-      .orbit-tl {
-        top: 28%;
-        left: 4%;
-        transform: rotate(-6deg);
-        animation: floatA 7s ease-in-out infinite;
+      .eq-bars {
+        display: inline-flex;
+        align-items: flex-end;
+        gap: 2px;
+        height: 14px;
+        width: 14px;
+        flex-shrink: 0;
+        opacity: 0;
       }
 
-      .orbit-tr {
-        top: 24%;
-        right: 4%;
-        transform: rotate(5deg);
-        animation: floatB 8s ease-in-out infinite;
+      .orbit-card[aria-pressed="true"] .eq-bars {
+        opacity: 1;
       }
 
-      .orbit-bl {
-        bottom: 16%;
-        left: 7%;
-        transform: rotate(4deg);
-        animation: floatB 7.5s ease-in-out infinite;
+      .eq-bars span {
+        width: 3px;
+        height: 4px;
+        border-radius: 2px;
+        background: var(--green);
+        animation: eqBounce 0.7s ease-in-out infinite;
       }
 
-      .orbit-br {
-        bottom: 18%;
-        right: 6%;
-        transform: rotate(-5deg);
-        animation: floatA 8.5s ease-in-out infinite;
+      .eq-bars span:nth-child(2) {
+        animation-delay: 0.16s;
+      }
+
+      .eq-bars span:nth-child(3) {
+        animation-delay: 0.32s;
+      }
+
+      @keyframes eqBounce {
+        0%, 100% { height: 4px; }
+        50% { height: 14px; }
+      }
+
+      .orbit-progress {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        height: 2.5px;
+        width: 0%;
+        background: var(--green);
       }
 
       .orbit-stamp {
         position: absolute;
-        right: 12%;
+        right: 11%;
         top: 13%;
-        width: 88px;
-        height: 88px;
-        color: rgba(249, 226, 184, 0.65);
+        width: 86px;
+        height: 86px;
+        color: rgba(249, 226, 184, 0.7);
+        will-change: transform, opacity;
+        pointer-events: none;
+      }
+
+      .orbit-stamp svg {
+        width: 100%;
+        height: 100%;
         animation: spinSlow 24s linear infinite;
-      }
-
-      @keyframes floatA {
-        0%, 100% { translate: 0 0; }
-        50% { translate: 0 -10px; }
-      }
-
-      @keyframes floatB {
-        0%, 100% { translate: 0 0; }
-        50% { translate: 0 9px; }
       }
 
       @keyframes spinSlow {
@@ -528,34 +614,47 @@
         to { transform: rotate(360deg); }
       }
 
-      /* Section Shared Layout */
-      .band {
-        padding: 72px 0;
+      /* 2. Scroll-Scrubbed Horizontal Movie Poster Track */
+      .discover-runway {
         position: relative;
+        height: 260vh;
+      }
+
+      .discover-pin {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        overflow: hidden;
+        padding: 78px 0 36px;
       }
 
       .band-head {
         text-align: center;
         max-width: 640px;
-        margin: 0 auto 36px;
+        margin: 0 auto 24px;
+        padding: 0 16px;
       }
 
       .eyebrow {
         display: inline-block;
         font-family: var(--font-mono);
-        font-size: 11.5px;
+        font-size: 11px;
         letter-spacing: 0.14em;
         text-transform: uppercase;
         color: var(--amber);
-        margin-bottom: 10px;
+        margin-bottom: 6px;
       }
 
       .band-head h2 {
         font-family: var(--font-display);
-        font-size: clamp(34px, 5vw, 52px);
+        font-size: clamp(32px, 4.6vw, 50px);
         font-weight: 400;
         line-height: 1.04;
-        margin: 0 0 10px;
+        margin: 0 0 8px;
       }
 
       .band-head h2 em {
@@ -566,86 +665,85 @@
       .band-head p {
         margin: 0;
         color: var(--muted);
-        font-size: 15px;
+        font-size: 14px;
       }
 
-      /* Card Fan Carousel (adapted from 21st.dev @aayush-duhan) */
-      .fan-shell {
+      .h-viewport {
         position: relative;
-        padding: 16px 0 8px;
-      }
-
-      .fan-stage {
-        position: relative;
-        height: 410px;
+        width: 100%;
+        height: 360px;
         display: flex;
         align-items: center;
         justify-content: center;
+        overflow: hidden;
         perspective: 1200px;
-        overflow: visible;
       }
 
-      .fan-card {
+      .h-card {
         position: absolute;
-        width: 230px;
-        height: 344px;
+        width: 226px;
+        height: 336px;
         border-radius: 18px;
         overflow: hidden;
-        background: #0d131c;
+        background: #0d131d;
         border: 1px solid rgba(255, 255, 255, 0.16);
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-        transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease, filter 320ms ease, border-color 220ms ease;
-        cursor: pointer;
-        user-select: none;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
         padding: 0;
         display: block;
         color: inherit;
+        cursor: pointer;
+        will-change: transform, opacity;
+        transition: border-color 180ms ease;
       }
 
-      .fan-card img {
+      .h-card img {
         width: 100%;
         height: 100%;
         object-fit: cover;
         display: block;
       }
 
-      .fan-card-placeholder {
+      .h-card-placeholder {
         width: 100%;
         height: 100%;
         display: grid;
         place-items: center;
         padding: 20px;
         text-align: center;
-        background: linear-gradient(155deg, #16222f, #0c1118);
-        color: var(--muted);
+        background: linear-gradient(155deg, #162232, #0b1017);
+        color: #cbd5e1;
         font-family: var(--font-display);
-        font-size: 26px;
+        font-size: 28px;
+        line-height: 1.1;
       }
 
-      .fan-card-caption {
+      .h-card-caption {
         position: absolute;
         inset: auto 0 0 0;
-        padding: 28px 14px 12px;
-        background: linear-gradient(180deg, transparent, rgba(5, 7, 10, 0.92));
+        padding: 36px 14px 12px;
+        background: linear-gradient(180deg, transparent, rgba(5, 7, 10, 0.94) 55%);
         text-align: left;
       }
 
-      .fan-card-caption strong {
+      .h-card-caption strong {
         display: block;
         font-size: 13.5px;
         line-height: 1.25;
         color: #fff;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
-      .fan-card-caption span {
-        font-size: 11.5px;
+      .h-card-caption span {
+        font-size: 11px;
         color: #cbd5e1;
         font-family: var(--font-mono);
       }
 
-      .fan-card.is-center {
-        border-color: rgba(29, 185, 84, 0.72);
-        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(29, 185, 84, 0.45);
+      .h-card.is-center {
+        border-color: rgba(29, 185, 84, 0.8);
+        box-shadow: 0 28px 72px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(29, 185, 84, 0.55);
       }
 
       .fan-controls {
@@ -654,6 +752,15 @@
         justify-content: center;
         gap: 14px;
         margin-top: 10px;
+      }
+
+      .fan-counter {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--muted);
+        min-width: 52px;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
       }
 
       .fan-dots {
@@ -669,50 +776,61 @@
         min-height: 8px;
         border-radius: 999px;
         border: 0;
-        background: rgba(255, 255, 255, 0.25);
+        background: rgba(255, 255, 255, 0.28);
         cursor: pointer;
         transition: width 220ms ease, background-color 220ms ease;
       }
 
       .fan-dot.active {
         width: 24px;
-        background: var(--text);
+        background: var(--green);
       }
 
       .fan-active-bar {
-        max-width: 720px;
-        margin: 22px auto 0;
-        padding: 18px 20px;
+        width: min(760px, 92vw);
+        margin: 16px auto 0;
+        padding: 15px 18px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 16px;
+        gap: 14px;
         flex-wrap: wrap;
       }
 
       .fan-active-bar h3 {
-        margin: 0 0 3px;
-        font-size: 19px;
+        margin: 0 0 2px;
+        font-size: 17px;
         font-weight: 700;
       }
 
       .fan-active-bar p {
         margin: 0;
-        font-size: 13px;
+        font-size: 12.5px;
         color: var(--muted);
-        max-width: 400px;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
+        max-width: 390px;
+        white-space: nowrap;
         overflow: hidden;
+        text-overflow: ellipsis;
       }
 
-      /* Spotlight Card (adapted from 21st.dev @jahed) */
+      /* Scroll-warp bands */
+      .band {
+        padding: 72px 0;
+        position: relative;
+      }
+
+      .band-warp {
+        will-change: transform, opacity;
+        transform-origin: center center;
+      }
+
+      /* Spotlight Card */
       .spotlight-card {
         position: relative;
         background: var(--surface);
         border: 1px solid var(--border);
         border-radius: var(--radius-md);
+        backdrop-filter: blur(12px);
         overflow: hidden;
         --mx: 50%;
         --my: 50%;
@@ -729,7 +847,7 @@
           transparent 72%
         );
         opacity: 0;
-        transition: opacity 240ms ease;
+        transition: opacity 220ms ease;
         pointer-events: none;
         z-index: 0;
       }
@@ -744,38 +862,6 @@
         z-index: 1;
       }
 
-      /* How It Works 3-column Spotlight Grid */
-      .how-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 16px;
-      }
-
-      .how-card {
-        padding: 24px;
-      }
-
-      .how-num {
-        font-family: var(--font-mono);
-        font-size: 12px;
-        color: var(--amber);
-        letter-spacing: 0.08em;
-        margin-bottom: 12px;
-        display: block;
-      }
-
-      .how-card h3 {
-        margin: 0 0 8px;
-        font-size: 18px;
-      }
-
-      .how-card p {
-        margin: 0;
-        font-size: 14px;
-        color: var(--muted);
-      }
-
-      /* Albums Grid */
       .album-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
@@ -791,7 +877,6 @@
 
       .album-card.selected {
         border-color: var(--green-border);
-        box-shadow: 0 0 0 1px rgba(29, 185, 84, 0.35);
       }
 
       .album-pick {
@@ -810,8 +895,8 @@
       }
 
       .album-art {
-        width: 60px;
-        height: 60px;
+        width: 58px;
+        height: 58px;
         border-radius: 10px;
         object-fit: cover;
         background: #0a0e14;
@@ -838,16 +923,45 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        margin-top: 2px;
       }
 
-      /* Receipt Printer (adapted from 21st.dev @emiralbayrak038) */
+      /* How Grid */
+      .how-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .how-card {
+        padding: 24px;
+      }
+
+      .how-num {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        color: var(--amber);
+        letter-spacing: 0.08em;
+        margin-bottom: 10px;
+        display: block;
+      }
+
+      .how-card h3 {
+        margin: 0 0 8px;
+        font-size: 18px;
+      }
+
+      .how-card p {
+        margin: 0;
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+
+      /* Receipt Printer */
       .printer-layout {
         display: grid;
         grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
         gap: 36px;
         align-items: start;
-        justify-content: center;
       }
 
       .printer-column {
@@ -892,7 +1006,6 @@
         font-weight: 800;
         color: #f4f7f5;
         font-variant-numeric: tabular-nums;
-        letter-spacing: -0.02em;
       }
 
       .printer-led-wrap {
@@ -901,7 +1014,6 @@
         gap: 7px;
         font-size: 11.5px;
         color: #c7dfd3;
-        white-space: nowrap;
       }
 
       .printer-led {
@@ -964,8 +1076,6 @@
         font-family: var(--font-mono);
         padding: 22px 20px 26px;
         box-shadow: 0 24px 55px rgba(0, 0, 0, 0.55);
-        position: relative;
-        transform-origin: top center;
         clip-path: polygon(
           0 0, 100% 0, 100% calc(100% - 10px),
           96% 100%, 92% calc(100% - 10px), 88% 100%, 84% calc(100% - 10px),
@@ -983,7 +1093,7 @@
       }
 
       @keyframes feedDown {
-        from { transform: translateY(-28%); opacity: 0.25; }
+        from { transform: translateY(-24%); opacity: 0.25; }
         to { transform: translateY(0); opacity: 1; }
       }
 
@@ -993,7 +1103,6 @@
         font-size: 18px;
         font-weight: 800;
         margin: 0 0 2px;
-        letter-spacing: -0.02em;
       }
 
       .receipt-sub {
@@ -1035,28 +1144,42 @@
         margin: 0;
         display: grid;
         gap: 6px;
-        max-height: 250px;
+        max-height: 240px;
         overflow-y: auto;
       }
 
       .receipt-tracks li {
         display: flex;
         justify-content: space-between;
-        gap: 10px;
+        gap: 8px;
         font-size: 11.5px;
-        line-height: 1.35;
       }
 
-      .receipt-tracks li span:first-child {
+      .receipt-tracks li button {
+        background: transparent;
+        border: 0;
+        color: inherit;
+        font-family: inherit;
+        font-size: inherit;
+        padding: 2px 4px;
+        min-height: 24px;
+        text-align: left;
+        justify-content: flex-start;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        flex: 1;
+        border-radius: 4px;
+      }
+
+      .receipt-tracks li button:hover {
+        background: rgba(23, 26, 22, 0.08);
       }
 
       .receipt-tracks li span:last-child {
         font-variant-numeric: tabular-nums;
-        flex-shrink: 0;
         color: var(--paper-muted);
+        flex-shrink: 0;
       }
 
       .receipt-total {
@@ -1064,7 +1187,6 @@
         justify-content: space-between;
         font-weight: 700;
         font-size: 14px;
-        margin-top: 6px;
       }
 
       .receipt-barcode {
@@ -1083,7 +1205,6 @@
       .printer-side {
         display: grid;
         gap: 16px;
-        padding-top: 8px;
       }
 
       .cover-preview-card {
@@ -1095,14 +1216,92 @@
       }
 
       .cover-preview-card img {
-        width: 120px;
-        height: 120px;
+        width: 116px;
+        height: 116px;
         border-radius: 14px;
         object-fit: cover;
         background: #0a0e14;
-        flex-shrink: 0;
       }
 
+      /* Floating Bottom Audio Mini-Player Dock */
+      .mini-player {
+        position: fixed;
+        bottom: 18px;
+        left: 50%;
+        transform: translateX(-50%) translateY(130%);
+        z-index: 55;
+        width: min(720px, 94vw);
+        background: rgba(11, 16, 24, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        backdrop-filter: blur(18px);
+        border-radius: 20px;
+        padding: 10px 14px;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .mini-player.open {
+        transform: translateX(-50%) translateY(0);
+      }
+
+      .mp-info {
+        min-width: 120px;
+        flex: 0 1 170px;
+      }
+
+      .mp-info strong {
+        display: block;
+        font-size: 13px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .mp-info small {
+        display: block;
+        font-size: 10.5px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .mp-controls {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .mp-controls .icon-btn {
+        min-width: 38px;
+        min-height: 38px;
+      }
+
+      .mp-seek-wrap {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 80px;
+      }
+
+      .mp-seek {
+        flex: 1;
+        accent-color: var(--green);
+        cursor: pointer;
+      }
+
+      .mp-time {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Banners & Modal */
       .banner {
         padding: 14px 16px;
         border-radius: var(--radius-md);
@@ -1118,26 +1317,12 @@
 
       .banner-body {
         flex: 1;
-        min-width: 220px;
+        min-width: 210px;
       }
 
-      .banner-warn {
-        background: var(--warn-bg);
-        border-color: var(--warn-border);
-        color: var(--warn-text);
-      }
-
-      .banner-error {
-        background: var(--danger-bg);
-        border-color: var(--danger-border);
-        color: var(--danger-text);
-      }
-
-      .banner-success {
-        background: var(--green-soft);
-        border-color: var(--green-border);
-        color: #bbf7d0;
-      }
+      .banner-warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+      .banner-error { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+      .banner-success { background: var(--green-soft); border-color: var(--green-border); color: #bbf7d0; }
 
       .banner code {
         background: rgba(0, 0, 0, 0.35);
@@ -1148,7 +1333,6 @@
         word-break: break-all;
       }
 
-      /* Accessible Tabbed Popup Modal */
       dialog#spotifyModal {
         width: min(580px, 94vw);
         padding: 0;
@@ -1161,7 +1345,7 @@
       }
 
       dialog#spotifyModal::backdrop {
-        background: rgba(3, 5, 9, 0.8);
+        background: rgba(3, 5, 9, 0.82);
         backdrop-filter: blur(8px);
       }
 
@@ -1174,17 +1358,8 @@
         border-bottom: 1px solid var(--border);
       }
 
-      .modal-header h2 {
-        margin: 0 0 4px;
-        font-size: 19px;
-        font-weight: 700;
-      }
-
-      .modal-header p {
-        margin: 0;
-        font-size: 13px;
-        color: var(--muted);
-      }
+      .modal-header h2 { margin: 0 0 4px; font-size: 19px; font-weight: 700; }
+      .modal-header p { margin: 0; font-size: 13px; color: var(--muted); }
 
       .modal-tabs {
         display: flex;
@@ -1214,27 +1389,10 @@
         border-bottom-color: var(--green);
       }
 
-      .modal-body {
-        padding: 20px 22px;
-        max-height: 62vh;
-        overflow-y: auto;
-      }
-
-      .modal-panel[hidden] {
-        display: none;
-      }
-
-      .field {
-        margin-bottom: 14px;
-      }
-
-      .field label {
-        display: block;
-        font-size: 13px;
-        font-weight: 600;
-        margin-bottom: 6px;
-      }
-
+      .modal-body { padding: 20px 22px; max-height: 62vh; overflow-y: auto; }
+      .modal-panel[hidden] { display: none; }
+      .field { margin-bottom: 14px; }
+      .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
       .field input {
         width: 100%;
         min-height: 44px;
@@ -1246,13 +1404,7 @@
         font-family: var(--font-mono);
         font-size: 13px;
       }
-
-      .field-help {
-        font-size: 12px;
-        color: var(--muted);
-        margin-top: 6px;
-      }
-
+      .field-help { font-size: 12px; color: var(--muted); margin-top: 6px; }
       .info-card {
         padding: 14px;
         border-radius: var(--radius-md);
@@ -1261,7 +1413,6 @@
         font-size: 13px;
         margin-bottom: 14px;
       }
-
       .copy-row {
         display: flex;
         align-items: center;
@@ -1272,37 +1423,11 @@
         padding: 6px 8px 6px 12px;
         margin: 8px 0 12px;
       }
-
-      .copy-row code {
-        flex: 1;
-        font-size: 12px;
-        color: #f1f5f9;
-        word-break: break-all;
-      }
-
-      .steps-list {
-        margin: 0;
-        padding-left: 18px;
-        display: grid;
-        gap: 10px;
-        font-size: 13px;
-        color: #cbd5e1;
-      }
-
-      .steps-list a {
-        color: #86efac;
-      }
-
-      .action-stack {
-        display: grid;
-        gap: 10px;
-      }
-
-      .action-stack .btn {
-        width: 100%;
-        justify-content: space-between;
-      }
-
+      .copy-row code { flex: 1; font-size: 12px; color: #f1f5f9; word-break: break-all; }
+      .steps-list { margin: 0; padding-left: 18px; display: grid; gap: 10px; font-size: 13px; color: #cbd5e1; }
+      .steps-list a { color: #86efac; }
+      .action-stack { display: grid; gap: 10px; }
+      .action-stack .btn { width: 100%; justify-content: space-between; }
       .modal-footer {
         display: flex;
         align-items: center;
@@ -1314,13 +1439,11 @@
         flex-wrap: wrap;
       }
 
-      .hidden {
-        display: none !important;
-      }
+      .hidden { display: none !important; }
 
       footer {
         border-top: 1px solid var(--border);
-        padding: 32px 0 48px;
+        padding: 36px 0 96px;
         text-align: center;
         font-size: 12px;
         color: var(--muted);
@@ -1329,14 +1452,9 @@
         justify-items: center;
       }
 
-      footer a {
-        color: #d6dce5;
-      }
+      footer a { color: #d6dce5; }
 
       @media (prefers-reduced-motion: reduce) {
-        html {
-          scroll-behavior: auto;
-        }
         *,
         *::before,
         *::after {
@@ -1344,342 +1462,332 @@
           animation-iteration-count: 1 !important;
           transition-duration: 0.01ms !important;
         }
+        .hero-runway,
+        .discover-runway {
+          height: auto;
+        }
+        .hero-pin,
+        .discover-pin {
+          position: relative;
+          height: auto;
+          min-height: 90vh;
+        }
       }
 
-      @media (max-width: 1020px) {
-        .orbit-layer {
-          display: none;
-        }
-        .printer-layout {
-          grid-template-columns: 1fr;
-        }
+      @media (max-width: 1060px) {
+        .orbit-card { width: 196px; }
+        .printer-layout { grid-template-columns: 1fr; }
       }
 
       @media (max-width: 820px) {
-        .nav-center {
-          display: none;
-        }
-        .how-grid {
-          grid-template-columns: 1fr;
-        }
+        .nav-center { display: none; }
+        .how-grid { grid-template-columns: 1fr; }
+        .orbit-card { display: none; }
+        .orbit-stamp { display: none; }
+        .mp-seek-wrap { display: none; }
       }
 
       @media (max-width: 640px) {
-        .hero-stage {
-          padding-top: 108px;
-          min-height: auto;
-        }
         .hero-search {
           flex-direction: column;
           border-radius: 20px;
           align-items: stretch;
           padding: 10px;
         }
-        .hero-search-icon {
-          display: none;
-        }
-        .fan-stage {
-          height: 360px;
-        }
-        .fan-card {
-          width: 196px;
-          height: 294px;
-        }
+        .hero-search-icon { display: none; }
+        .h-viewport { height: 310px; }
+        .h-card { width: 190px; height: 284px; }
+        .mini-player { flex-wrap: wrap; justify-content: space-between; }
       }
     </style>
   </head>
   <body>
-    <!-- Floating Orbit-Hero Pill Navigation -->
-    <nav class="site-nav" aria-label="Primary navigation">
-      <a class="brand-pill" href="#top">
-        <span class="brand-mark" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 18V5l12-2v13" />
-            <circle cx="6" cy="18" r="3" />
-            <circle cx="18" cy="16" r="3" />
-          </svg>
-        </span>
-        <span>CineBeats</span>
-      </a>
+    <!-- Fixed WebGL Gargantua Black Hole -->
+    <canvas id="blackHoleCanvas" aria-hidden="true"></canvas>
+    <div class="page-scrim" aria-hidden="true"></div>
+    <div class="scroll-rail" aria-hidden="true"><span id="scrollRailFill"></span></div>
 
-      <div class="nav-center">
-        <a href="#discover">Discover</a>
-        <a href="#how">How it works</a>
-        <a href="#receipt">Receipt</a>
-        <a href="#albumsSection">Soundtracks</a>
-      </div>
-
-      <div class="nav-actions">
-        <button type="button" class="btn btn-glass" id="openSetupBtn" style="min-height:40px;padding:0 14px;">Setup</button>
-        <button type="button" class="btn btn-primary" id="headerConnectBtn" style="min-height:40px;padding:0 16px;">
-          Use Your Premium
-        </button>
-      </div>
-    </nav>
-
-    <!-- Black Hole + Orbit Hero -->
-    <section class="hero-stage" id="top">
-      <canvas id="blackHoleCanvas" aria-hidden="true"></canvas>
-      <div class="hero-scrim" aria-hidden="true"></div>
-
-      <!-- Orbit Hero Floating Cue Cards (adapted from 21st.dev @floodesign) -->
-      <div class="orbit-layer" aria-hidden="true">
-        <svg class="orbit-stamp" viewBox="0 0 100 100">
-          <defs>
-            <path id="stampCircle" d="M 50,50 m -36,0 a 36,36 0 1,1 72,0 a 36,36 0 1,1 -72,0" />
-          </defs>
-          <text fill="currentColor" font-size="8.6" font-weight="600" letter-spacing="2.2">
-            <textPath href="#stampCircle">CINEMA • SOUNDTRACK • SPOTIFY •</textPath>
-          </text>
-          <path d="M50 40 L52 48 L60 50 L52 52 L50 60 L48 52 L40 50 L48 48 Z" fill="currentColor" />
-        </svg>
-
-        <div class="orbit-card orbit-tl">
-          <span class="orbit-dot" style="background:linear-gradient(135deg,#f5a64a,#fde68a);">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-          </span>
-          <div>
-            <strong>Cornfield Chase</strong>
-            <small>Interstellar • 2:06</small>
-          </div>
-        </div>
-
-        <div class="orbit-card orbit-tr">
-          <span class="orbit-dot" style="background:linear-gradient(135deg,#1db954,#86efac);">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 18V5l12-2v13"/></svg>
-          </span>
-          <div>
-            <strong>No Time for Caution</strong>
-            <small>Hans Zimmer • 4:06</small>
-          </div>
-        </div>
-
-        <div class="orbit-card orbit-bl">
-          <span class="orbit-dot" style="background:linear-gradient(135deg,#38bdf8,#a5f3fc);">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-          </span>
-          <div>
-            <strong>Time</strong>
-            <small>Inception • 4:35</small>
-          </div>
-        </div>
-
-        <div class="orbit-card orbit-br">
-          <span class="orbit-dot" style="background:linear-gradient(135deg,#e2e8f0,#f9d8a7);">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>
-          </span>
-          <div>
-            <strong>Paul's Dream</strong>
-            <small>Dune • 7:03</small>
-          </div>
-        </div>
-      </div>
-
-      <div class="hero-content">
-        <div class="hero-badge" id="heroStatusBadge">
-          <span id="heroStatusText">Preview Mode • Works with or without Spotify Premium</span>
-        </div>
-        <h1 class="hero-title">Every great film<br /><em>deserves its score.</em></h1>
-        <p class="hero-lead">
-          Search any movie via TMDB, fan through posters in a cinema arc, print the soundtrack receipt, and open it on Spotify — or connect your own Spotify Premium app via PKCE.
-        </p>
-
-        <form class="hero-search" id="searchForm">
-          <span class="hero-search-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+    <div class="page-layer">
+      <!-- Floating Pill Navbar -->
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a class="brand-pill" href="#top">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13" />
+              <circle cx="6" cy="18" r="3" />
+              <circle cx="18" cy="16" r="3" />
             </svg>
           </span>
-          <label class="sr-only" for="movieInput">Search a movie</label>
-          <input
-            id="movieInput"
-            type="text"
-            placeholder='Search a movie (e.g. "Interstellar", "Dune", "Blade Runner")'
-            required
-          />
-          <button type="submit" class="btn btn-primary" id="searchBtn">Search Movie</button>
-        </form>
+          <span>CineBeats</span>
+        </a>
 
-        <div class="quick-chips" aria-label="Popular movie searches">
-          <button type="button" class="chip" data-quick="Interstellar">Interstellar</button>
-          <button type="button" class="chip" data-quick="Inception">Inception</button>
-          <button type="button" class="chip" data-quick="Dune">Dune</button>
-          <button type="button" class="chip" data-quick="Blade Runner 2049">Blade Runner 2049</button>
-          <button type="button" class="chip" data-quick="Oppenheimer">Oppenheimer</button>
+        <div class="nav-center">
+          <a href="#discover">Posters</a>
+          <a href="#receipt">Receipt</a>
+          <a href="#how">How it works</a>
+          <a href="#albumsSection">Soundtracks</a>
         </div>
+
+        <div class="nav-actions">
+          <button type="button" class="btn btn-glass" id="openSetupBtn" style="min-height:40px;padding:0 14px;">Setup</button>
+          <button type="button" class="btn btn-primary" id="headerConnectBtn" style="min-height:40px;padding:0 16px;">Use Your Premium</button>
+        </div>
+      </nav>
+
+      <!-- 1. Scroll-Shrink Black Hole Hero Runway -->
+      <section class="hero-runway" id="top">
+        <div class="hero-pin">
+          <!-- Playable Scattered Soundtrack Cards (shrink into the black hole on scroll!) -->
+          <div class="orbit-layer" id="orbitLayer">
+            <div class="orbit-stamp" id="orbitStamp" aria-hidden="true">
+              <svg viewBox="0 0 100 100">
+                <defs>
+                  <path id="stampCircle" d="M 50,50 m -36,0 a 36,36 0 1,1 72,0 a 36,36 0 1,1 -72,0" />
+                </defs>
+                <text fill="currentColor" font-size="8.6" font-weight="600" letter-spacing="2.2">
+                  <textPath href="#stampCircle">CINEMA • SOUNDTRACK • SPOTIFY •</textPath>
+                </text>
+                <path d="M50 40 L52 48 L60 50 L52 52 L50 60 L48 52 L40 50 L48 48 Z" fill="currentColor" />
+              </svg>
+            </div>
+            <!-- Cards rendered by JS from CineBeatsAudio.CUES -->
+          </div>
+
+          <div class="hero-content" id="heroContent">
+            <div class="hero-badge">
+              <span id="heroStatusText">Preview Mode • Click any floating cue to play</span>
+            </div>
+            <h1 class="hero-title">Every great film<br /><em>deserves its score.</em></h1>
+            <p class="hero-lead">
+              Scroll to pull everything into the horizon and glide horizontally through TMDB movie posters. Click any scattered cue card around you to listen.
+            </p>
+
+            <form class="hero-search" id="searchForm">
+              <span class="hero-search-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+              </span>
+              <label class="sr-only" for="movieInput">Search a movie</label>
+              <input
+                id="movieInput"
+                type="text"
+                placeholder='Search a movie (e.g. "Interstellar", "Dune", "Inception")'
+                required
+              />
+              <button type="submit" class="btn btn-primary" id="searchBtn">Search Movie</button>
+            </form>
+
+            <div class="quick-chips" aria-label="Popular searches">
+              <button type="button" class="chip" data-quick="Interstellar">Interstellar</button>
+              <button type="button" class="chip" data-quick="Inception">Inception</button>
+              <button type="button" class="chip" data-quick="Dune">Dune</button>
+              <button type="button" class="chip" data-quick="Blade Runner 2049">Blade Runner 2049</button>
+              <button type="button" class="chip" data-quick="Oppenheimer">Oppenheimer</button>
+            </div>
+          </div>
+
+          <div class="scroll-cue" id="scrollCue" aria-hidden="true">
+            <span>Scroll into the horizon</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+        </div>
+      </section>
+
+      <div class="wrap">
+        <div id="statusBanner" class="banner hidden" role="status" aria-live="polite" style="margin-bottom:18px;"></div>
       </div>
-    </section>
 
-    <main class="wrap">
-      <div id="statusBanner" class="banner hidden" role="status" aria-live="polite" style="margin-top:24px;"></div>
+      <!-- 2. Scroll-Scrubbed Horizontal Movie Cards Showcase -->
+      <section class="discover-runway" id="discover">
+        <div class="discover-pin">
+          <div class="band-head">
+            <span class="eyebrow">Horizontal TMDB Reel</span>
+            <h2>Glide from <em>opening to credits</em></h2>
+            <p>Keep scrolling to move horizontally from the first card to the last. Click the center poster to match its soundtrack or view it directly on Spotify.</p>
+          </div>
 
-      <!-- Card Fan Carousel Section (adapted from 21st.dev @aayush-duhan) -->
-      <section class="band" id="discover">
-        <div class="band-head">
-          <span class="eyebrow">TMDB Poster Arc</span>
-          <h2>Fan through <em>cinema posters</em></h2>
-          <p>Search above to load live TMDB posters into the fanned arc carousel. Select any film to match its soundtrack or view it directly on Spotify.</p>
-        </div>
+          <div class="h-viewport" id="hViewport" role="region" aria-label="Horizontal scrolling movie cards"></div>
 
-        <div class="fan-shell">
-          <div class="fan-stage" id="fanStage" role="region" aria-label="Movie poster carousel"></div>
           <div class="fan-controls">
-            <button type="button" class="icon-btn" id="fanPrevBtn" aria-label="Previous movie poster">
+            <button type="button" class="icon-btn" id="fanPrevBtn" aria-label="Previous movie card">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
             </button>
-            <div class="fan-dots" id="fanDots" role="group" aria-label="Carousel pagination"></div>
-            <button type="button" class="icon-btn" id="fanNextBtn" aria-label="Next movie poster">
+            <div class="fan-dots" id="fanDots" role="group" aria-label="Movie card pagination"></div>
+            <span class="fan-counter" id="fanCounter">01 / 05</span>
+            <button type="button" class="icon-btn" id="fanNextBtn" aria-label="Next movie card">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
             </button>
           </div>
+
           <div class="spotlight-card fan-active-bar" id="fanActiveBar"></div>
         </div>
       </section>
 
-      <!-- Soundtrack Album Results (Spotlight Cards) -->
-      <section class="band hidden" id="albumsSection">
-        <div class="band-head">
-          <span class="eyebrow">Spotify Web API</span>
-          <h2>Official <em>soundtrack matches</em></h2>
-          <p>Ranked matches from Spotify Search. Every card includes a direct View on Spotify link that works with or without Premium.</p>
-        </div>
-        <div id="albumFeedback" style="max-width:780px;margin:0 auto 20px;"></div>
-        <div class="album-grid" id="albumGrid"></div>
-      </section>
+      <main class="wrap">
+        <!-- Soundtrack Matches -->
+        <section class="band band-warp hidden" id="albumsSection">
+          <div class="band-head">
+            <span class="eyebrow">Spotify Web API</span>
+            <h2>Official <em>soundtrack matches</em></h2>
+            <p>Ranked matches from Spotify Search. Every card includes a direct View on Spotify link that works with or without Premium.</p>
+          </div>
+          <div id="albumFeedback" style="max-width:780px;margin:0 auto 20px;"></div>
+          <div class="album-grid" id="albumGrid"></div>
+        </section>
 
-      <!-- Thermal Soundtrack Receipt Printer (adapted from 21st.dev @emiralbayrak038) -->
-      <section class="band" id="receipt">
-        <div class="band-head">
-          <span class="eyebrow">Soundtrack Receipt</span>
-          <h2>Print your <em>playlist ticket</em></h2>
-          <p>A tactile receipt preview of the tracklist. Connect your own Spotify Premium app to save it directly with the square poster cover art.</p>
-        </div>
-
-        <div class="printer-layout">
-          <div class="printer-column">
-            <div class="printer-body">
-              <div class="printer-screen">
-                <div>
-                  <small>Total Tracks</small>
-                  <strong id="printerCount">16 Tracks</strong>
-                </div>
-                <div class="printer-led-wrap">
-                  <span class="printer-led" id="printerLed"></span>
-                  <span id="printerStatus">Demo preview</span>
-                </div>
-              </div>
-
-              <div class="mode-pills" role="group" aria-label="Playlist visibility">
-                <button type="button" class="mode-pill" id="modePrivateBtn" aria-pressed="true">Private Playlist</button>
-                <button type="button" class="mode-pill" id="modePublicBtn" aria-pressed="false">Public Playlist</button>
-              </div>
-
-              <button type="button" class="btn btn-ivory" id="tearOffBtn" style="width:100%;">
-                Save to My Spotify Playlist
-              </button>
-
-              <div class="printer-slot" aria-hidden="true"></div>
-            </div>
-
-            <div class="receipt-feed">
-              <div class="receipt-paper" id="receiptPaper">
-                <h3 class="receipt-title" id="receiptMovieTitle">Interstellar (2014)</h3>
-                <p class="receipt-sub" id="receiptAlbumName">Original Motion Picture Soundtrack</p>
-                <div class="receipt-stamp" id="receiptStamp">DEMO PREVIEW</div>
-                <hr class="receipt-rule" />
-                <div class="receipt-kv">
-                  <span id="receiptMetaLeft">CINEBEATS #0014</span>
-                  <span id="receiptMetaRight">PRIVATE</span>
-                </div>
-                <hr class="receipt-rule" />
-                <ul class="receipt-tracks" id="receiptTracks"></ul>
-                <hr class="receipt-rule" />
-                <div class="receipt-total">
-                  <span>Runtime</span>
-                  <span id="receiptTotalTime">18:10</span>
-                </div>
-                <svg class="receipt-barcode" id="receiptBarcode" viewBox="0 0 220 44" aria-hidden="true"></svg>
-                <div class="receipt-foot" id="receiptFoot">Playable directly on Spotify</div>
-              </div>
-            </div>
+        <!-- Receipt Printer -->
+        <section class="band band-warp" id="receipt">
+          <div class="band-head">
+            <span class="eyebrow">Soundtrack Receipt</span>
+            <h2>Print your <em>playlist ticket</em></h2>
+            <p>Click any cue on the receipt to listen, or connect your own Spotify Premium app to save the full playlist with square poster cover art.</p>
           </div>
 
-          <div class="printer-side">
-            <div class="spotlight-card cover-preview-card">
-              <img id="coverPreviewImg" src="https://image.tmdb.org/t/p/w780/yQvGrMoipbRoddT0ZR8tPoR7NfX.jpg" alt="Square playlist cover preview" />
-              <div style="flex:1;min-width:180px;">
-                <span class="how-num" style="margin-bottom:4px;">COVER ART PIPELINE</span>
-                <h3 style="margin:0 0 6px;font-size:18px;">Square JPEG &lt; 256 KB</h3>
-                <p style="margin:0;color:var(--muted);font-size:13.5px;">
-                  TMDB poster artwork is automatically center-cropped and compressed with Pillow to stay strictly under Spotify's 256 KB Base64 cover upload limit.
-                </p>
+          <div class="printer-layout">
+            <div class="printer-column">
+              <div class="printer-body">
+                <div class="printer-screen">
+                  <div>
+                    <small>Total Tracks</small>
+                    <strong id="printerCount">4 Tracks</strong>
+                  </div>
+                  <div class="printer-led-wrap">
+                    <span class="printer-led warn" id="printerLed"></span>
+                    <span id="printerStatus">Demo preview</span>
+                  </div>
+                </div>
+                <div class="mode-pills" role="group" aria-label="Playlist visibility">
+                  <button type="button" class="mode-pill" id="modePrivateBtn" aria-pressed="true">Private Playlist</button>
+                  <button type="button" class="mode-pill" id="modePublicBtn" aria-pressed="false">Public Playlist</button>
+                </div>
+                <button type="button" class="btn btn-ivory" id="tearOffBtn" style="width:100%;">Save to My Spotify Playlist</button>
+                <div class="printer-slot" aria-hidden="true"></div>
+              </div>
+
+              <div class="receipt-feed">
+                <div class="receipt-paper" id="receiptPaper">
+                  <h3 class="receipt-title" id="receiptMovieTitle">Interstellar (2014)</h3>
+                  <p class="receipt-sub" id="receiptAlbumName">Original Motion Picture Soundtrack</p>
+                  <div class="receipt-stamp" id="receiptStamp">DEMO PREVIEW</div>
+                  <hr class="receipt-rule" />
+                  <div class="receipt-kv">
+                    <span id="receiptMetaLeft">CINEBEATS #0014</span>
+                    <span id="receiptMetaRight">PRIVATE</span>
+                  </div>
+                  <hr class="receipt-rule" />
+                  <ul class="receipt-tracks" id="receiptTracks"></ul>
+                  <hr class="receipt-rule" />
+                  <div class="receipt-total">
+                    <span>Runtime</span>
+                    <span id="receiptTotalTime">18:10</span>
+                  </div>
+                  <svg class="receipt-barcode" id="receiptBarcode" viewBox="0 0 220 44" aria-hidden="true"></svg>
+                  <div class="receipt-foot" id="receiptFoot">Click any track to play ambient preview or open Spotify</div>
+                </div>
               </div>
             </div>
 
-            <div class="spotlight-card" style="padding:20px;">
-              <h3 style="margin:0 0 8px;font-size:17px;">Direct Spotify Actions</h3>
-              <p style="margin:0 0 14px;color:var(--muted);font-size:13.5px;">
-                Don't have Spotify Premium? Jump straight to the official soundtrack on Spotify in one click — or connect your own Premium Client ID via PKCE.
-              </p>
-              <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                <a class="btn btn-spotify" id="receiptSpotifyLink" href="https://open.spotify.com/search/Interstellar%202014%20soundtrack" target="_blank" rel="noreferrer">
-                  View on Spotify
-                </a>
-                <button type="button" class="btn btn-glass" id="receiptByoBtn">
-                  Use Your Premium App
-                </button>
+            <div class="printer-side">
+              <div class="spotlight-card cover-preview-card">
+                <img id="coverPreviewImg" src="https://image.tmdb.org/t/p/w780/yQvGrMoipbRoddT0ZR8tPoR7NfX.jpg" alt="Square playlist cover preview" />
+                <div style="flex:1;min-width:180px;">
+                  <span class="how-num" style="margin-bottom:4px;">COVER ART PIPELINE</span>
+                  <h3 style="margin:0 0 6px;font-size:18px;">Square JPEG &lt; 256 KB</h3>
+                  <p style="margin:0;color:var(--muted);font-size:13.5px;">TMDB poster artwork is automatically center-cropped and compressed with Pillow under Spotify's 256 KB Base64 limit.</p>
+                </div>
               </div>
+
+              <div class="spotlight-card" style="padding:20px;">
+                <h3 style="margin:0 0 8px;font-size:17px;">Direct Spotify Actions</h3>
+                <p style="margin:0 0 14px;color:var(--muted);font-size:13.5px;">Open the soundtrack straight in Spotify without Premium, or connect your own Spotify Premium Client ID via PKCE.</p>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                  <a class="btn btn-spotify" id="receiptSpotifyLink" href="https://open.spotify.com/search/Interstellar%202014%20soundtrack" target="_blank" rel="noreferrer">View on Spotify</a>
+                  <button type="button" class="btn btn-glass" id="receiptByoBtn">Use Your Premium App</button>
+                </div>
+              </div>
+
+              <div id="resultSection" class="banner banner-success hidden"></div>
             </div>
-
-            <div id="resultSection" class="banner banner-success hidden"></div>
           </div>
+        </section>
+
+        <!-- How It Works -->
+        <section class="band band-warp" id="how">
+          <div class="band-head">
+            <span class="eyebrow">Architecture</span>
+            <h2>Built for <em>Personal Tier</em> safety</h2>
+            <p>Zero Client Secrets stored on the server, safe 429 quota protection, and instant View on Spotify fallback.</p>
+          </div>
+
+          <div class="how-grid">
+            <div class="spotlight-card how-card">
+              <span class="how-num">01 / SCROLL CHOREOGRAPHY</span>
+              <h3>Black Hole Collapse</h3>
+              <p>Every hero element and playable cue card spirals smoothly into the WebGL Gargantua event horizon as you scroll down.</p>
+            </div>
+            <div class="spotlight-card how-card">
+              <span class="how-num">02 / BYO PKCE AUTH</span>
+              <h3>Your Spotify Premium</h3>
+              <p>Authorization Code with PKCE (S256). Paste only your own Client ID — no Client Secret ever touches CineBeats.</p>
+            </div>
+            <div class="spotlight-card how-card">
+              <span class="how-num">03 / ZERO-PREMIUM READY</span>
+              <h3>Instant Previews &amp; Links</h3>
+              <p>Playable ambient Web Audio cues on the scattered hero cards plus direct open.spotify.com links everywhere.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <div style="display:inline-flex;align-items:center;gap:6px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="12" fill="#1DB954" />
+            <path d="M17.2 10.6c-3.1-1.8-8.2-2-11.1-1.1-.5.1-1-.1-1.1-.6-.1-.5.1-1 .6-1.1 3.4-1 9-.8 12.6 1.3.4.3.6.8.3 1.3-.2.3-.8.5-1.3.2zm-.1 2.7c-.2.4-.7.5-1.1.3-2.6-1.6-6.5-2-9.5-1.1-.4.1-.9-.1-1-.5s.1-.9.5-1c3.5-1 7.8-.5 10.8 1.3.4.2.5.7.3 1zm-1.2 2.6c-.2.3-.6.4-.9.2-2.2-1.4-5-1.7-8.3-.9-.3.1-.7-.1-.8-.5-.1-.3.1-.7.5-.8 3.6-.8 6.7-.5 9.2 1.1.4.1.5.5.3.9z" fill="#000" />
+          </svg>
+          <span>Powered by Spotify Web API (Personal Tier • non-commercial, owner + up to 5 allowlisted users) &amp; TMDB API</span>
         </div>
-      </section>
-
-      <!-- How It Works (Spotlight Cards) -->
-      <section class="band" id="how">
-        <div class="band-head">
-          <span class="eyebrow">Architecture</span>
-          <h2>Built for <em>Personal Tier</em> safety</h2>
-          <p>Zero Client Secrets stored on the server, safe 429 quota protection, and instant View on Spotify fallback.</p>
+        <div>
+          Ambient Web Audio cues are original previews •
+          <a href="https://developer.spotify.com/terms" target="_blank" rel="noreferrer">Terms</a> •
+          <a href="https://developer.spotify.com/business/apply" target="_blank" rel="noreferrer">Business Tier</a> •
+          <a href="https://github.com/hariomgupta2596-source/cinebeats" target="_blank" rel="noreferrer">GitHub</a>
         </div>
+      </footer>
+    </div>
 
-        <div class="how-grid">
-          <div class="spotlight-card how-card">
-            <span class="how-num">01 / TMDB DISCOVERY</span>
-            <h3>Official Posters &amp; Years</h3>
-            <p>Queries TMDB's movie search API to pull release years, synopses, and high-resolution vertical posters directly into the fanned arc carousel.</p>
-          </div>
-          <div class="spotlight-card how-card">
-            <span class="how-num">02 / BYO PKCE AUTH</span>
-            <h3>Your Spotify Premium</h3>
-            <p>Uses Authorization Code with PKCE (S256). Paste only your own Client ID — no Client Secret ever leaves Spotify or touches CineBeats.</p>
-          </div>
-          <div class="spotlight-card how-card">
-            <span class="how-num">03 / ZERO-PREMIUM READY</span>
-            <h3>Instant View on Spotify</h3>
-            <p>If the host account lacks Spotify Premium (HTTP 403), the tabbed popup opens automatically with direct open.spotify.com links and setup steps.</p>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <footer>
-      <div style="display:inline-flex;align-items:center;gap:6px;">
-        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="12" fill="#1DB954" />
-          <path d="M17.2 10.6c-3.1-1.8-8.2-2-11.1-1.1-.5.1-1-.1-1.1-.6-.1-.5.1-1 .6-1.1 3.4-1 9-.8 12.6 1.3.4.3.6.8.3 1.3-.2.3-.8.5-1.3.2zm-.1 2.7c-.2.4-.7.5-1.1.3-2.6-1.6-6.5-2-9.5-1.1-.4.1-.9-.1-1-.5s.1-.9.5-1c3.5-1 7.8-.5 10.8 1.3.4.2.5.7.3 1zm-1.2 2.6c-.2.3-.6.4-.9.2-2.2-1.4-5-1.7-8.3-.9-.3.1-.7-.1-.8-.5-.1-.3.1-.7.5-.8 3.6-.8 6.7-.5 9.2 1.1.4.1.5.5.3.9z" fill="#000" />
-        </svg>
-        <span>Powered by Spotify Web API (Personal Tier • non-commercial, owner + up to 5 allowlisted users) &amp; TMDB API</span>
+    <!-- Floating Bottom Mini-Player Dock -->
+    <div class="mini-player" id="miniPlayer" role="region" aria-label="Soundtrack cue player">
+      <div class="mp-info">
+        <strong id="mpTitle">Cornfield Chase</strong>
+        <small id="mpSub">Ambient preview (Web Audio)</small>
       </div>
-      <div>
-        Spotify content is cached briefly in memory only to stay within quota and is never used for ML/AI training. •
-        <a href="https://developer.spotify.com/terms" target="_blank" rel="noreferrer">Terms</a> •
-        <a href="https://developer.spotify.com/business/apply" target="_blank" rel="noreferrer">Business Tier</a> •
-        <a href="https://github.com/hariomgupta2596-source/cinebeats" target="_blank" rel="noreferrer">GitHub</a>
+      <div class="mp-controls">
+        <button type="button" class="icon-btn" id="mpPrevBtn" aria-label="Previous cue">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="mpPlayBtn" aria-label="Play or pause cue" style="background:var(--green);color:#041108;border-color:transparent;">
+          <svg id="mpPlayIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="mpNextBtn" aria-label="Next cue">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+        </button>
       </div>
-    </footer>
+      <div class="mp-seek-wrap">
+        <span class="mp-time" id="mpCur">0:00</span>
+        <input type="range" class="mp-seek" id="mpSeek" min="0" max="100" value="0" aria-label="Seek preview" />
+        <span class="mp-time" id="mpDur">0:28</span>
+      </div>
+      <a class="btn btn-spotify" id="mpSpotifyBtn" href="https://open.spotify.com" target="_blank" rel="noreferrer" style="min-height:36px;padding:0 12px;font-size:12px;">Spotify</a>
+      <button type="button" class="icon-btn" id="mpMuteBtn" aria-label="Mute or unmute" style="min-width:36px;min-height:36px;">
+        <svg id="mpMuteIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+      </button>
+      <button type="button" class="icon-btn" id="mpCloseBtn" aria-label="Close player" style="min-width:36px;min-height:36px;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
 
     <!-- Accessible Native Tabbed Popup Modal -->
     <dialog id="spotifyModal" aria-labelledby="modalTitle" aria-describedby="modalDesc">
@@ -1689,23 +1797,14 @@
           <p id="modalDesc">Use your own active Spotify Premium subscription via PKCE, or open soundtracks directly on Spotify.</p>
         </div>
         <button type="button" class="icon-btn" id="closeModalBtn" aria-label="Close modal">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
 
       <div class="modal-tabs" role="tablist" aria-label="Spotify options">
-        <button type="button" class="modal-tab" role="tab" id="tabBtnByo" aria-controls="panelByo" aria-selected="true">
-          Your Premium App
-        </button>
-        <button type="button" class="modal-tab" role="tab" id="tabBtnView" aria-controls="panelView" aria-selected="false">
-          View on Spotify
-        </button>
-        <button type="button" class="modal-tab" role="tab" id="tabBtnGuide" aria-controls="panelGuide" aria-selected="false">
-          Setup Guide
-        </button>
+        <button type="button" class="modal-tab" role="tab" id="tabBtnByo" aria-controls="panelByo" aria-selected="true">Your Premium App</button>
+        <button type="button" class="modal-tab" role="tab" id="tabBtnView" aria-controls="panelView" aria-selected="false">View on Spotify</button>
+        <button type="button" class="modal-tab" role="tab" id="tabBtnGuide" aria-controls="panelGuide" aria-selected="false">Setup Guide</button>
       </div>
 
       <div class="modal-body">
@@ -1716,21 +1815,10 @@
           <form id="pkceForm">
             <div class="field">
               <label for="pkceClientId">Your Spotify Client ID</label>
-              <input
-                type="text"
-                id="pkceClientId"
-                placeholder="Paste your 32-character Client ID"
-                autocomplete="off"
-                spellcheck="false"
-                required
-              />
-              <div class="field-help">
-                Uses <strong>Authorization Code with PKCE</strong> — no Client Secret is requested or stored on CineBeats. Playlists and quota run under your own Spotify Premium subscription.
-              </div>
+              <input type="text" id="pkceClientId" placeholder="Paste your 32-character Client ID" autocomplete="off" spellcheck="false" required />
+              <div class="field-help">Uses <strong>Authorization Code with PKCE</strong> — no Client Secret is requested or stored on CineBeats.</div>
             </div>
-            <button type="submit" class="btn btn-primary" id="pkceSubmitBtn" style="width:100%;">
-              Connect with My Spotify App
-            </button>
+            <button type="submit" class="btn btn-primary" id="pkceSubmitBtn" style="width:100%;">Connect with My Spotify App</button>
           </form>
           <div class="info-card" style="margin-top:14px;margin-bottom:0;">
             <strong>Why does the host app return 403?</strong><br />
@@ -1739,50 +1827,32 @@
         </div>
 
         <div class="modal-panel" role="tabpanel" id="panelView" aria-labelledby="tabBtnView" hidden>
-          <p style="margin-top:0;color:var(--muted);font-size:13.5px;">
-            No Spotify Premium or API setup required — open any soundtrack straight in Spotify Web Player or the desktop/mobile app.
-          </p>
+          <p style="margin-top:0;color:var(--muted);font-size:13.5px;">Open any movie soundtrack directly in Spotify Web Player or the app — no Premium required.</p>
           <div class="field">
             <label for="quickSpotifyQuery">Movie or soundtrack title</label>
             <input type="text" id="quickSpotifyQuery" placeholder="e.g. Interstellar 2014" />
           </div>
           <div class="action-stack">
-            <a class="btn btn-primary" id="viewSoundtrackBtn" href="https://open.spotify.com/search/Interstellar%202014%20soundtrack" target="_blank" rel="noreferrer">
-              <span>Search Soundtrack on Spotify</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-            </a>
-            <a class="btn btn-glass" id="viewScoreBtn" href="https://open.spotify.com/search/Interstellar%20original%20motion%20picture%20score" target="_blank" rel="noreferrer">
-              <span>Search Original Score on Spotify</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-            </a>
-            <a class="btn btn-glass" href="https://open.spotify.com" target="_blank" rel="noreferrer">
-              <span>Open Spotify Web Player</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-            </a>
+            <a class="btn btn-primary" id="viewSoundtrackBtn" href="https://open.spotify.com/search/Interstellar%202014%20soundtrack" target="_blank" rel="noreferrer"><span>Search Soundtrack on Spotify</span></a>
+            <a class="btn btn-glass" id="viewScoreBtn" href="https://open.spotify.com/search/Interstellar%20original%20motion%20picture%20score" target="_blank" rel="noreferrer"><span>Search Original Score on Spotify</span></a>
+            <a class="btn btn-glass" href="https://open.spotify.com" target="_blank" rel="noreferrer"><span>Open Spotify Web Player</span></a>
           </div>
         </div>
 
         <div class="modal-panel" role="tabpanel" id="panelGuide" aria-labelledby="tabBtnGuide" hidden>
           <ol class="steps-list">
-            <li>
-              Open the <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noreferrer">Spotify Developer Dashboard</a> using an account with active <strong>Spotify Premium</strong>.
-            </li>
-            <li>
-              Create an app (select <strong>Web API</strong>), then add this exact <strong>Redirect URI</strong> in <strong>Settings → Redirect URIs</strong>:
+            <li>Open <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noreferrer">Spotify Developer Dashboard</a> on a <strong>Spotify Premium</strong> account.</li>
+            <li>Create an app (select <strong>Web API</strong>) and add this exact <strong>Redirect URI</strong>:
               <div class="copy-row">
                 <code id="redirectUriText">https://cinebeats.vercel.app/api/auth/callback</code>
                 <button type="button" class="btn btn-glass" id="copyRedirectBtn" style="min-height:36px;padding:0 12px;font-size:12px;">Copy</button>
               </div>
             </li>
-            <li>
-              Under <strong>User Management</strong>, add your Spotify email (Personal Tier allows the owner + up to 5 users).
-            </li>
-            <li>
-              Copy your <strong>Client ID</strong> (never your Client Secret), switch to <strong>Your Premium App</strong>, paste it, and connect.
-            </li>
+            <li>Add your Spotify email under <strong>User Management</strong> (owner + up to 5 users).</li>
+            <li>Copy your <strong>Client ID</strong> (never your Client Secret) and paste it in <strong>Your Premium App</strong>.</li>
           </ol>
           <div class="info-card" style="margin-top:16px;margin-bottom:0;">
-            Need >5 users or commercial use? Apply at <a href="https://developer.spotify.com/business/apply" target="_blank" rel="noreferrer" style="color:#86efac;">Spotify Business Tier</a>.
+            Need &gt;5 users or commercial use? Apply at <a href="https://developer.spotify.com/business/apply" target="_blank" rel="noreferrer" style="color:#86efac;">Spotify Business Tier</a>.
           </div>
         </div>
       </div>
@@ -1794,15 +1864,25 @@
     </dialog>
 
     <script src="/black-hole.js"></script>
+    <script src="/audio-engine.js"></script>
     <script>
       const SPOTIFY_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><circle cx="12" cy="12" r="12" fill="currentColor" opacity="0.18"/><path d="M17.2 10.6c-3.1-1.8-8.2-2-11.1-1.1-.5.1-1-.1-1.1-.6-.1-.5.1-1 .6-1.1 3.4-1 9-.8 12.6 1.3.4.3.6.8.3 1.3-.2.3-.8.5-1.3.2zm-.1 2.7c-.2.4-.7.5-1.1.3-2.6-1.6-6.5-2-9.5-1.1-.4.1-.9-.1-1-.5s.1-.9.5-1c3.5-1 7.8-.5 10.8 1.3.4.2.5.7.3 1zm-1.2 2.6c-.2.3-.6.4-.9.2-2.2-1.4-5-1.7-8.3-.9-.3.1-.7-.1-.8-.5-.1-.3.1-.7.5-.8 3.6-.8 6.7-.5 9.2 1.1.4.1.5.5.3.9z" fill="currentColor"/></svg>`;
+      const PLAY_PATH = `<path d="M8 5v14l11-7z"/>`;
+      const PAUSE_PATH = `<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>`;
+
+      const ORBIT_SLOTS = [
+        { top: 27, left: 4, baseRot: -6, pullX: 38, pullY: 20 },
+        { top: 23, left: 78, baseRot: 5, pullX: -38, pullY: 22 },
+        { top: 69, left: 6, baseRot: 4, pullX: 36, pullY: -22 },
+        { top: 67, left: 76, baseRot: -5, pullX: -36, pullY: -20 },
+      ];
 
       const DEMO_MOVIES = [
         {
           id: "demo-interstellar",
           title: "Interstellar",
           year: "2014",
-          overview: "Hans Zimmer's soaring pipe-organ score spanning wormholes, docking sequences, and distant horizons.",
+          overview: "Hans Zimmer's pipe-organ score spanning wormholes and distant horizons.",
           poster_url: "https://image.tmdb.org/t/p/w780/yQvGrMoipbRoddT0ZR8tPoR7NfX.jpg",
           spotify_search_url: "https://open.spotify.com/search/Interstellar%202014%20soundtrack",
           is_demo: true,
@@ -1811,7 +1891,7 @@
           id: "demo-inception",
           title: "Inception",
           year: "2010",
-          overview: "Layered brass motifs and ticking precision built for dreams within dreams.",
+          overview: "Layered brass motifs and ticking precision for dreams within dreams.",
           poster_url: "",
           spotify_search_url: "https://open.spotify.com/search/Inception%202010%20soundtrack",
           is_demo: true,
@@ -1838,25 +1918,24 @@
           id: "demo-oppenheimer",
           title: "Oppenheimer",
           year: "2023",
-          overview: "Restless strings and escalating rhythms tracing the dawn of the atomic age.",
+          overview: "Restless strings and escalating rhythms tracing the atomic age.",
           poster_url: "",
           spotify_search_url: "https://open.spotify.com/search/Oppenheimer%202023%20soundtrack",
           is_demo: true,
         },
       ];
 
-      const DEMO_RECEIPT_TRACKS = [
-        { name: "Cornfield Chase", duration_ms: 126000 },
-        { name: "Dust", duration_ms: 341000 },
-        { name: "Stay", duration_ms: 412000 },
-        { name: "No Time for Caution", duration_ms: 246000 },
-        { name: "Day One", duration_ms: 199000 },
-      ];
+      const DEMO_RECEIPT_TRACKS = window.CineBeatsAudio.CUES.map((c) => ({
+        name: c.title,
+        cueId: c.id,
+        duration_ms: c.durationSec * 1000,
+      }));
 
       const state = {
         auth: null,
         movies: DEMO_MOVIES,
         activeIndex: 0,
+        scrollCardPos: 0,
         selectedMovie: DEMO_MOVIES[0],
         selectedAlbum: null,
         tracks: [],
@@ -1866,6 +1945,9 @@
 
       const el = (id) => document.getElementById(id);
       const modal = el("spotifyModal");
+      const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const blackHole = window.CineBeatsBlackHole?.init(el("blackHoleCanvas")) || { setScroll() {} };
+
       const tabs = [
         { btn: el("tabBtnByo"), panel: el("panelByo"), id: "byo" },
         { btn: el("tabBtnView"), panel: el("panelView"), id: "view" },
@@ -1882,21 +1964,24 @@
 
       function formatDuration(ms) {
         const totalSec = Math.floor((ms || 0) / 1000);
-        const hrs = Math.floor(totalSec / 3600);
-        const mins = Math.floor((totalSec % 3600) / 60);
+        const mins = Math.floor(totalSec / 60);
         const secs = totalSec % 60;
-        if (hrs) return `${hrs}h ${String(mins).padStart(2, "0")}m`;
         return `${mins}:${String(secs).padStart(2, "0")}`;
       }
 
-      function buildSpotifySearchUrl(query, suffix = "soundtrack") {
-        return `https://open.spotify.com/search/${encodeURIComponent(`${query || "movie"} ${suffix}`.trim())}`;
+      function formatSec(sec) {
+        const s = Math.max(0, Math.floor(sec || 0));
+        return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
       }
 
-      function showBanner(htmlMessage, type = "warn", actionsHtml = "") {
+      function buildSpotifySearchUrl(q, suffix = "soundtrack") {
+        return `https://open.spotify.com/search/${encodeURIComponent(`${q || "movie"} ${suffix}`.trim())}`;
+      }
+
+      function showBanner(html, type = "warn", actions = "") {
         const b = el("statusBanner");
         b.className = `banner banner-${type}`;
-        b.innerHTML = `<div class="banner-body">${htmlMessage}</div>${actionsHtml ? `<div style="display:flex;gap:8px;flex-wrap:wrap;">${actionsHtml}</div>` : ""}`;
+        b.innerHTML = `<div class="banner-body">${html}</div>${actions ? `<div style="display:flex;gap:8px;flex-wrap:wrap;">${actions}</div>` : ""}`;
         b.classList.remove("hidden");
       }
 
@@ -1904,7 +1989,272 @@
         el("statusBanner").classList.add("hidden");
       }
 
-      /* Spotlight Card Cursor Tracking */
+      /* Render Playable Scattered Orbit Soundtrack Cards */
+      const orbitCardEls = [];
+      function renderOrbitCards() {
+        const layer = el("orbitLayer");
+        window.CineBeatsAudio.CUES.forEach((cue, i) => {
+          const slot = ORBIT_SLOTS[i % ORBIT_SLOTS.length];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "orbit-card";
+          btn.dataset.cueId = cue.id;
+          btn.setAttribute("aria-pressed", "false");
+          btn.setAttribute("aria-label", `Play ambient preview of ${cue.title} from ${cue.movie}`);
+          btn.style.top = `${slot.top}%`;
+          btn.style.left = `${slot.left}%`;
+          btn.style.transform = `rotate(${slot.baseRot}deg)`;
+          btn.innerHTML = `
+            <span class="orbit-play" style="background:${cue.accent};">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="orbit-icon">${PLAY_PATH}</svg>
+            </span>
+            <span class="orbit-meta">
+              <strong>${escapeHtml(cue.title)}</strong>
+              <small>${escapeHtml(cue.movie)} • ${cue.displayDuration}</small>
+            </span>
+            <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span class="orbit-progress"></span>`;
+          btn.addEventListener("click", () => window.CineBeatsAudio.playCue(cue.id));
+          layer.appendChild(btn);
+          orbitCardEls.push({ el: btn, slot });
+        });
+      }
+
+      /* Subscribe Mini-Player & Orbit Cards to Web Audio Engine */
+      let userSeeking = false;
+      window.CineBeatsAudio.subscribe((st) => {
+        orbitCardEls.forEach(({ el: card }) => {
+          const match = st.cue && card.dataset.cueId === st.cue.id;
+          const active = Boolean(match && st.isPlaying);
+          card.setAttribute("aria-pressed", active ? "true" : "false");
+          card.querySelector(".orbit-icon").innerHTML = active ? PAUSE_PATH : PLAY_PATH;
+          card.querySelector(".orbit-progress").style.width = match ? `${(st.progress * 100).toFixed(1)}%` : "0%";
+        });
+
+        const mp = el("miniPlayer");
+        if (st.cue) {
+          mp.classList.add("open");
+          el("mpTitle").textContent = st.cue.title;
+          el("mpSub").textContent = `${st.cue.movie} • Ambient preview (Web Audio)`;
+          el("mpPlayIcon").innerHTML = st.isPlaying ? PAUSE_PATH : PLAY_PATH;
+          el("mpSpotifyBtn").href = st.cue.spotifyUrl;
+          el("mpCur").textContent = formatSec(st.elapsed);
+          el("mpDur").textContent = formatSec(st.duration);
+          if (!userSeeking) el("mpSeek").value = String(Math.round(st.progress * 100));
+          el("mpMuteIcon").style.opacity = st.muted ? "0.4" : "1";
+        }
+      });
+
+      el("mpPlayBtn").addEventListener("click", () => {
+        const curTitle = el("mpTitle").textContent;
+        const cue = window.CineBeatsAudio.CUES.find((c) => c.title === curTitle) || window.CineBeatsAudio.CUES[0];
+        window.CineBeatsAudio.playCue(cue.id);
+      });
+      el("mpPrevBtn").addEventListener("click", () => window.CineBeatsAudio.prevCue());
+      el("mpNextBtn").addEventListener("click", () => window.CineBeatsAudio.nextCue());
+      el("mpMuteBtn").addEventListener("click", () => window.CineBeatsAudio.toggleMute());
+      el("mpCloseBtn").addEventListener("click", () => {
+        window.CineBeatsAudio.stop();
+        el("miniPlayer").classList.remove("open");
+      });
+      el("mpSeek").addEventListener("input", (e) => {
+        userSeeking = true;
+        window.CineBeatsAudio.seek(Number(e.target.value) / 100);
+      });
+      el("mpSeek").addEventListener("change", () => (userSeeking = false));
+
+      /* Horizontal Scroll-Scrubbed Movie Cards */
+      let hCardEls = [];
+      let hDotEls = [];
+
+      function buildHorizontalCards() {
+        const viewport = el("hViewport");
+        const dots = el("fanDots");
+        viewport.innerHTML = "";
+        dots.innerHTML = "";
+        hCardEls = [];
+        hDotEls = [];
+
+        state.movies.forEach((m, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "h-card";
+          btn.setAttribute("aria-label", `${m.title}${m.year ? ` (${m.year})` : ""}`);
+          btn.innerHTML = `
+            ${m.poster_url
+              ? `<img src="${escapeHtml(m.poster_url)}" alt="${escapeHtml(m.title)} poster" loading="lazy" />`
+              : `<div class="h-card-placeholder">${escapeHtml(m.title)}</div>`}
+            <div class="h-card-caption">
+              <strong>${escapeHtml(m.title)}</strong>
+              <span>${escapeHtml(m.year || "Film")}</span>
+            </div>`;
+          btn.addEventListener("click", () => {
+            if (i === state.activeIndex) triggerMovieMatch(m);
+            else scrollToCardIndex(i);
+          });
+          viewport.appendChild(btn);
+          hCardEls.push(btn);
+
+          const dot = document.createElement("button");
+          dot.type = "button";
+          dot.className = "fan-dot";
+          dot.setAttribute("aria-label", `Scroll to ${m.title}`);
+          dot.addEventListener("click", () => scrollToCardIndex(i));
+          dots.appendChild(dot);
+          hDotEls.push(dot);
+        });
+
+        positionHorizontalCards(state.activeIndex);
+        updateActiveMovieBar(state.activeIndex);
+      }
+
+      function positionHorizontalCards(floatPos) {
+        const gap = window.innerWidth < 640 ? 216 : 268;
+        hCardEls.forEach((card, i) => {
+          const delta = i - floatPos;
+          const abs = Math.abs(delta);
+          const x = delta * gap;
+          const y = Math.min(48, abs * abs * 12);
+          const rotZ = Math.max(-14, Math.min(14, delta * 3.5));
+          const rotY = Math.max(-22, Math.min(22, -delta * 9));
+          const scale = Math.max(0.76, 1.02 - abs * 0.11);
+          const opacity = abs > 3.6 ? 0 : Math.max(0.32, 1 - abs * 0.2);
+
+          card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotateY(${rotY.toFixed(1)}deg) rotateZ(${rotZ.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+          card.style.opacity = opacity.toFixed(3);
+          card.style.zIndex = String(20 - Math.round(abs * 3));
+          card.style.pointerEvents = abs > 3.2 ? "none" : "auto";
+          card.classList.toggle("is-center", abs < 0.42);
+        });
+
+        const nearest = Math.max(0, Math.min(state.movies.length - 1, Math.round(floatPos)));
+        if (nearest !== state.activeIndex) {
+          state.activeIndex = nearest;
+          updateActiveMovieBar(nearest);
+        }
+        hDotEls.forEach((d, idx) => d.classList.toggle("active", idx === nearest));
+        el("fanCounter").textContent = `${String(nearest + 1).padStart(2, "0")} / ${String(state.movies.length).padStart(2, "0")}`;
+      }
+
+      function updateActiveMovieBar(idx) {
+        const m = state.movies[idx];
+        if (!m) return;
+        state.selectedMovie = m;
+        const viewUrl = m.spotify_search_url || buildSpotifySearchUrl(`${m.title} ${m.year || ""}`);
+        el("fanActiveBar").innerHTML = `
+          <div>
+            <h3>${escapeHtml(m.title)}${m.year ? ` <span style="color:var(--muted);font-weight:500;">(${escapeHtml(m.year)})</span>` : ""}</h3>
+            <p>${escapeHtml(m.overview || "Select to match this film's official soundtrack on Spotify.")}</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="btn btn-spotify" href="${escapeHtml(viewUrl)}" target="_blank" rel="noreferrer">${SPOTIFY_SVG}View on Spotify</a>
+            <button type="button" class="btn btn-primary" id="matchActiveMovieBtn">${m.is_demo ? "Search This Film" : "Match Soundtrack"}</button>
+          </div>`;
+        el("matchActiveMovieBtn").addEventListener("click", () => triggerMovieMatch(m));
+        if (m.poster_url) el("coverPreviewImg").src = m.poster_url;
+        el("receiptSpotifyLink").href = viewUrl;
+      }
+
+      function scrollToCardIndex(idx) {
+        const clamped = Math.max(0, Math.min(state.movies.length - 1, idx));
+        state.activeIndex = clamped;
+        if (reducedMotion || state.movies.length <= 1) {
+          positionHorizontalCards(clamped);
+          return;
+        }
+        const sec = el("discover");
+        const start = sec.offsetTop;
+        const span = Math.max(1, sec.offsetHeight - window.innerHeight);
+        const target = start + (clamped / (state.movies.length - 1)) * span;
+        window.scrollTo({ top: target, behavior: "smooth" });
+      }
+
+      el("fanPrevBtn").addEventListener("click", () => scrollToCardIndex(state.activeIndex - 1));
+      el("fanNextBtn").addEventListener("click", () => scrollToCardIndex(state.activeIndex + 1));
+
+      /* Master Scroll Engine: Black Hole Collapse + Horizontal Cards + Section Warp */
+      const heroRunway = el("top");
+      const heroContent = el("heroContent");
+      const orbitStamp = el("orbitStamp");
+      const scrollCue = el("scrollCue");
+      const discoverRunway = el("discover");
+      const railFill = el("scrollRailFill");
+      const warpBands = [...document.querySelectorAll(".band-warp")];
+
+      let ticking = false;
+      function updateScrollScene() {
+        ticking = false;
+        const y = window.scrollY;
+        const vh = window.innerHeight;
+        const docSpan = Math.max(1, document.documentElement.scrollHeight - vh);
+        const globalProgress = Math.max(0, Math.min(1, y / docSpan));
+
+        railFill.style.width = `${(globalProgress * 100).toFixed(2)}%`;
+        blackHole.setScroll(globalProgress);
+
+        if (reducedMotion) return;
+
+        // 1. Hero & scattered cue cards shrink + spiral straight into the black hole
+        const heroSpan = Math.max(1, heroRunway.offsetHeight - vh);
+        const hp = Math.max(0, Math.min(1, (y - heroRunway.offsetTop) / heroSpan));
+        const eased = Math.pow(hp, 1.35);
+
+        const hScale = Math.max(0.06, 1 - eased * 0.94);
+        const hOpacity = Math.max(0, 1 - Math.pow(hp, 1.05) * 1.18);
+        const hBlur = eased * 8;
+        heroContent.style.transform = `scale(${hScale.toFixed(3)}) rotate(${(-eased * 4).toFixed(2)}deg)`;
+        heroContent.style.opacity = hOpacity.toFixed(3);
+        heroContent.style.filter = hBlur > 0.2 ? `blur(${hBlur.toFixed(1)}px)` : "none";
+        heroContent.style.pointerEvents = hp > 0.65 ? "none" : "auto";
+
+        scrollCue.style.opacity = String(Math.max(0, 1 - hp * 4));
+
+        orbitCardEls.forEach(({ el: card, slot }, idx) => {
+          const cardPull = Math.min(1, hp * (1.05 + idx * 0.08));
+          const pe = Math.pow(cardPull, 1.25);
+          const floatOffset = Math.sin(performance.now() * 0.001 + idx) * 0;
+          const tx = slot.pullX * pe;
+          const ty = slot.pullY * pe + floatOffset;
+          const scale = Math.max(0.08, 1 - pe * 0.92);
+          const rot = slot.baseRot + pe * (idx % 2 === 0 ? 110 : -110);
+          card.style.transform = `translate3d(${tx.toFixed(1)}vw, ${ty.toFixed(1)}vh, 0) rotate(${rot.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+          card.style.opacity = Math.max(0, 1 - pe * 1.12).toFixed(3);
+          card.style.pointerEvents = hp > 0.62 ? "none" : "auto";
+        });
+
+        orbitStamp.style.transform = `translate3d(${(-36 * eased).toFixed(1)}vw, ${(32 * eased).toFixed(1)}vh, 0) scale(${Math.max(0.1, 1 - eased * 0.9).toFixed(3)})`;
+        orbitStamp.style.opacity = Math.max(0, 1 - eased * 1.2).toFixed(3);
+
+        // 2. Horizontal movie card scroll scrubbing (starting card -> ending card)
+        const dSpan = Math.max(1, discoverRunway.offsetHeight - vh);
+        const dp = Math.max(0, Math.min(1, (y - discoverRunway.offsetTop) / dSpan));
+        const maxIdx = Math.max(0, state.movies.length - 1);
+        positionHorizontalCards(dp * maxIdx);
+
+        // 3. Lower bands expand out of the horizon on entry & shrink back on exit
+        warpBands.forEach((band) => {
+          if (band.classList.contains("hidden")) return;
+          const rect = band.getBoundingClientRect();
+          const center = rect.top + rect.height / 2;
+          const distNorm = (center - vh * 0.5) / (vh * 0.95);
+          const clamped = Math.max(-1.2, Math.min(1.2, distNorm));
+          const mag = Math.max(0, Math.abs(clamped) - 0.35);
+          const scale = Math.max(0.84, 1 - mag * 0.16);
+          const opacity = Math.max(0.28, 1 - mag * 0.65);
+          band.style.transform = `scale(${scale.toFixed(3)})`;
+          band.style.opacity = opacity.toFixed(3);
+        });
+      }
+
+      window.addEventListener("scroll", () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(updateScrollScene);
+        }
+      }, { passive: true });
+      window.addEventListener("resize", () => updateScrollScene(), { passive: true });
+
+      /* Spotlight hover effect */
       function bindSpotlights() {
         document.querySelectorAll(".spotlight-card").forEach((card) => {
           if (card.dataset.spotBound) return;
@@ -1917,12 +2267,12 @@
         });
       }
 
-      /* Deterministic SVG Barcode Generator for Receipt Printer */
-      function drawBarcode(seedText) {
+      /* Receipt Printer */
+      function drawBarcode(seed) {
         const svg = el("receiptBarcode");
         let h = 2166136261;
-        for (let i = 0; i < seedText.length; i++) {
-          h ^= seedText.charCodeAt(i);
+        for (let i = 0; i < seed.length; i++) {
+          h ^= seed.charCodeAt(i);
           h = Math.imul(h, 16777619);
         }
         let x = 2;
@@ -1939,134 +2289,49 @@
 
       function renderReceipt({ title, year, albumName, tracks, isDemo, spotifyUrl }) {
         const label = year ? `${title} (${year})` : title;
-        const totalMs = tracks.reduce((sum, t) => sum + (t.duration_ms || 0), 0);
-
+        const totalMs = tracks.reduce((s, t) => s + (t.duration_ms || 0), 0);
         el("printerCount").textContent = `${tracks.length} Track${tracks.length === 1 ? "" : "s"}`;
         el("printerStatus").textContent = isDemo ? "Demo preview" : "Ready to save";
         el("printerLed").classList.toggle("warn", Boolean(isDemo));
-
         el("receiptMovieTitle").textContent = label;
         el("receiptAlbumName").textContent = albumName;
         el("receiptStamp").textContent = isDemo ? "DEMO PREVIEW" : "VERIFIED MATCH";
         el("receiptMetaLeft").textContent = `CINEBEATS #${String((title.length * 137) % 9999).padStart(4, "0")}`;
         el("receiptMetaRight").textContent = state.isPublic ? "PUBLIC" : "PRIVATE";
         el("receiptTotalTime").textContent = formatDuration(totalMs);
-        el("receiptTracks").innerHTML = tracks
-          .map(
-            (t, i) => `
-            <li>
-              <span>${String(i + 1).padStart(2, "0")} ${escapeHtml(t.name)}</span>
-              <span>${formatDuration(t.duration_ms)}</span>
-            </li>`
-          )
-          .join("");
-        el("receiptFoot").textContent = isDemo
-          ? "Sample cue list • View live soundtrack on Spotify"
-          : "Ready to save to your Spotify account";
+
+        const ul = el("receiptTracks");
+        ul.innerHTML = "";
+        tracks.forEach((t, i) => {
+          const li = document.createElement("li");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = `${String(i + 1).padStart(2, "0")} ${t.name}`;
+          btn.addEventListener("click", () => {
+            if (t.cueId) window.CineBeatsAudio.playCue(t.cueId);
+            else window.open(t.external_url || buildSpotifySearchUrl(`${t.name} ${title}`), "_blank", "noreferrer");
+          });
+          const dur = document.createElement("span");
+          dur.textContent = formatDuration(t.duration_ms);
+          li.append(btn, dur);
+          ul.appendChild(li);
+        });
+
         if (spotifyUrl) el("receiptSpotifyLink").href = spotifyUrl;
         drawBarcode(`${label}:${albumName}`);
-
         const paper = el("receiptPaper");
         paper.classList.remove("printing");
         void paper.offsetWidth;
         paper.classList.add("printing");
       }
 
-      /* Card Fan Carousel Renderer */
-      function renderFanCarousel() {
-        const stage = el("fanStage");
-        const dots = el("fanDots");
-        const movies = state.movies;
-        const n = movies.length;
-        if (!n) return;
-
-        if (state.activeIndex >= n) state.activeIndex = 0;
-        stage.innerHTML = "";
-        dots.innerHTML = "";
-
-        movies.forEach((m, i) => {
-          let offset = i - state.activeIndex;
-          if (offset > n / 2) offset -= n;
-          if (offset < -n / 2) offset += n;
-
-          const abs = Math.abs(offset);
-          const isCenter = offset === 0;
-          const visible = abs <= 3;
-
-          const tx = offset * 126;
-          const ty = abs * abs * 14;
-          const rot = offset * 7;
-          const scale = Math.max(0.72, 1 - abs * 0.08);
-          const z = 10 - abs;
-          const opacity = visible ? Math.max(0.45, 1 - abs * 0.2) : 0;
-
-          const card = document.createElement("button");
-          card.type = "button";
-          card.className = `fan-card${isCenter ? " is-center" : ""}`;
-          card.setAttribute("aria-label", `${m.title}${m.year ? ` (${m.year})` : ""}`);
-          card.style.transform = `translate3d(${tx}px, ${ty}px, 0) rotate(${rot}deg) scale(${scale})`;
-          card.style.zIndex = String(z);
-          card.style.opacity = String(opacity);
-          card.style.pointerEvents = visible ? "auto" : "none";
-          card.style.filter = isCenter ? "none" : "brightness(0.72)";
-          card.innerHTML = `
-            ${m.poster_url
-              ? `<img src="${escapeHtml(m.poster_url)}" alt="${escapeHtml(m.title)} poster" loading="lazy" />`
-              : `<div class="fan-card-placeholder">${escapeHtml(m.title)}</div>`}
-            <div class="fan-card-caption">
-              <strong>${escapeHtml(m.title)}</strong>
-              <span>${escapeHtml(m.year || "Film")}</span>
-            </div>`;
-          card.addEventListener("click", () => {
-            if (isCenter) {
-              triggerMovieMatch(m);
-            } else {
-              state.activeIndex = i;
-              state.selectedMovie = m;
-              renderFanCarousel();
-            }
-          });
-          stage.appendChild(card);
-
-          const dot = document.createElement("button");
-          dot.type = "button";
-          dot.className = `fan-dot${isCenter ? " active" : ""}`;
-          dot.setAttribute("aria-label", `Go to ${m.title}`);
-          dot.addEventListener("click", () => {
-            state.activeIndex = i;
-            state.selectedMovie = m;
-            renderFanCarousel();
-          });
-          dots.appendChild(dot);
-        });
-
-        const active = movies[state.activeIndex];
-        state.selectedMovie = active;
-        const viewUrl = active.spotify_search_url || buildSpotifySearchUrl(`${active.title} ${active.year || ""}`);
-        el("fanActiveBar").innerHTML = `
-          <div>
-            <h3>${escapeHtml(active.title)}${active.year ? ` <span style="color:var(--muted);font-weight:500;">(${escapeHtml(active.year)})</span>` : ""}</h3>
-            <p>${escapeHtml(active.overview || "Select to match this film's official soundtrack on Spotify.")}</p>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <a class="btn btn-spotify" href="${escapeHtml(viewUrl)}" target="_blank" rel="noreferrer">${SPOTIFY_SVG}View on Spotify</a>
-            <button type="button" class="btn btn-primary" id="matchActiveMovieBtn">${active.is_demo ? "Search This Film" : "Match Soundtrack"}</button>
-          </div>`;
-        el("matchActiveMovieBtn").addEventListener("click", () => triggerMovieMatch(active));
-
-        if (active.poster_url) {
-          el("coverPreviewImg").src = active.poster_url;
-        }
-        el("receiptSpotifyLink").href = viewUrl;
-      }
-
+      /* Movie Search & Soundtrack Matching */
       async function triggerMovieMatch(movie) {
         if (movie.is_demo) {
           el("movieInput").value = movie.title;
           el("searchForm").requestSubmit();
           return;
         }
-
         state.selectedMovie = movie;
         state.selectedAlbum = null;
         state.tracks = [];
@@ -2098,19 +2363,12 @@
               isDemo: true,
               spotifyUrl: data.spotify_search_url || viewUrl,
             });
-            if (data.action === "open_byo_modal") {
-              openSpotifyModal("byo", escapeHtml(data.detail), "warn");
-            }
+            if (data.action === "open_byo_modal") openSpotifyModal("byo", escapeHtml(data.detail), "warn");
             return;
           }
-
           el("albumFeedback").innerHTML = "";
           if (!data.albums.length) {
-            el("albumFeedback").innerHTML = `
-              <div class="banner">
-                <div class="banner-body">No soundtrack albums matched via API.</div>
-                <a class="btn btn-spotify" href="${escapeHtml(viewUrl)}" target="_blank" rel="noreferrer">${SPOTIFY_SVG}View on Spotify</a>
-              </div>`;
+            el("albumFeedback").innerHTML = `<div class="banner"><div class="banner-body">No soundtrack albums matched via API.</div><a class="btn btn-spotify" href="${escapeHtml(viewUrl)}" target="_blank" rel="noreferrer">${SPOTIFY_SVG}View on Spotify</a></div>`;
             return;
           }
           renderAlbums(data.albums);
@@ -2126,16 +2384,14 @@
           const card = document.createElement("div");
           card.className = "spotlight-card album-card";
           card.innerHTML = `
-            <button type="button" class="album-pick" aria-label="Load ${escapeHtml(a.name)} into receipt printer">
+            <button type="button" class="album-pick">
               ${a.image_url ? `<img class="album-art" src="${escapeHtml(a.image_url)}" alt="" />` : `<div class="album-art"></div>`}
               <div class="album-meta">
                 <strong>${escapeHtml(a.name)}</strong>
                 <span>${escapeHtml(a.artists)} • ${a.total_tracks} tracks${a.release_year ? ` • ${escapeHtml(a.release_year)}` : ""}</span>
               </div>
             </button>
-            <a class="btn btn-spotify" href="${escapeHtml(a.external_url)}" target="_blank" rel="noreferrer" style="width:100%;">
-              ${SPOTIFY_SVG}View on Spotify
-            </a>`;
+            <a class="btn btn-spotify" href="${escapeHtml(a.external_url)}" target="_blank" rel="noreferrer" style="width:100%;">${SPOTIFY_SVG}View on Spotify</a>`;
           card.querySelector(".album-pick").addEventListener("click", () => selectAlbum(a, card));
           grid.appendChild(card);
         });
@@ -2165,11 +2421,7 @@
             isDemo: false,
             spotifyUrl: album.external_url,
           });
-          if (state.selectedMovie.poster_url) {
-            el("coverPreviewImg").src = state.selectedMovie.poster_url;
-          } else if (album.image_url) {
-            el("coverPreviewImg").src = album.image_url;
-          }
+          if (state.selectedMovie.poster_url) el("coverPreviewImg").src = state.selectedMovie.poster_url;
         } catch (err) {
           el("printerStatus").textContent = "Error";
           showBanner(escapeHtml(err.message), "error");
@@ -2186,9 +2438,9 @@
         });
       }
 
-      function updateQuickSpotifyLinks(qText) {
-        const fallback = state.selectedMovie ? `${state.selectedMovie.title} ${state.selectedMovie.year || ""}`.trim() : el("movieInput").value.trim();
-        const q = String(qText || "").trim() || fallback || "Interstellar 2014";
+      function updateQuickLinks(qText) {
+        const fb = state.selectedMovie ? `${state.selectedMovie.title} ${state.selectedMovie.year || ""}`.trim() : el("movieInput").value.trim();
+        const q = String(qText || "").trim() || fb || "Interstellar 2014";
         el("quickSpotifyQuery").value = q;
         el("viewSoundtrackBtn").href = buildSpotifySearchUrl(q, "soundtrack");
         el("viewScoreBtn").href = buildSpotifySearchUrl(q, "original motion picture score");
@@ -2197,8 +2449,7 @@
       function openSpotifyModal(tabId = "byo", alertMessage = "", alertType = "warn") {
         state.lastOpener = document.activeElement;
         selectTab(tabId);
-        updateQuickSpotifyLinks();
-
+        updateQuickLinks();
         const alertEl = el("modalAlert");
         if (alertMessage) {
           alertEl.className = `banner banner-${alertType}`;
@@ -2207,7 +2458,6 @@
         } else {
           alertEl.classList.add("hidden");
         }
-
         if (!modal.open) modal.showModal();
         tabs.find((t) => t.id === tabId)?.btn.focus();
       }
@@ -2219,11 +2469,8 @@
       modal.addEventListener("close", () => state.lastOpener?.focus?.());
       modal.addEventListener("click", (e) => {
         const r = modal.getBoundingClientRect();
-        if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) {
-          closeSpotifyModal();
-        }
+        if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) closeSpotifyModal();
       });
-
       tabs.forEach((t, idx) => {
         t.btn.addEventListener("click", () => selectTab(t.id));
         t.btn.addEventListener("keydown", (e) => {
@@ -2245,13 +2492,11 @@
       el("openSetupBtn").addEventListener("click", () => openSpotifyModal("guide"));
       el("headerConnectBtn").addEventListener("click", () => openSpotifyModal("byo"));
       el("receiptByoBtn").addEventListener("click", () => openSpotifyModal("byo"));
-
       el("quickSpotifyQuery").addEventListener("input", (e) => {
         const v = e.target.value.trim();
         el("viewSoundtrackBtn").href = buildSpotifySearchUrl(v, "soundtrack");
         el("viewScoreBtn").href = buildSpotifySearchUrl(v, "original motion picture score");
       });
-
       el("copyRedirectBtn").addEventListener("click", async () => {
         try {
           await navigator.clipboard.writeText(el("redirectUriText").textContent.trim());
@@ -2262,23 +2507,12 @@
         }
       });
 
-      el("fanPrevBtn").addEventListener("click", () => {
-        state.activeIndex = (state.activeIndex - 1 + state.movies.length) % state.movies.length;
-        renderFanCarousel();
-      });
-
-      el("fanNextBtn").addEventListener("click", () => {
-        state.activeIndex = (state.activeIndex + 1) % state.movies.length;
-        renderFanCarousel();
-      });
-
       el("modePrivateBtn").addEventListener("click", () => {
         state.isPublic = false;
         el("modePrivateBtn").setAttribute("aria-pressed", "true");
         el("modePublicBtn").setAttribute("aria-pressed", "false");
         el("receiptMetaRight").textContent = "PRIVATE";
       });
-
       el("modePublicBtn").addEventListener("click", () => {
         state.isPublic = true;
         el("modePublicBtn").setAttribute("aria-pressed", "true");
@@ -2298,7 +2532,6 @@
         const q = el("movieInput").value.trim();
         if (!q) return;
         clearBanner();
-
         const btn = el("searchBtn");
         btn.disabled = true;
         btn.textContent = "Searching...";
@@ -2313,9 +2546,8 @@
           }
           state.movies = data.movies;
           state.activeIndex = 0;
-          state.selectedMovie = data.movies[0];
-          renderFanCarousel();
-          el("discover").scrollIntoView({ behavior: "smooth", block: "start" });
+          buildHorizontalCards();
+          scrollToCardIndex(0);
         } catch (err) {
           showBanner(escapeHtml(err.message), "error");
         } finally {
@@ -2333,12 +2565,9 @@
           openSpotifyModal("view", "Search a movie and select a Spotify soundtrack album first — or open Spotify directly below.", "warn");
           return;
         }
-
         const btn = el("tearOffBtn");
         btn.disabled = true;
         btn.textContent = "Printing to Spotify...";
-        el("printerStatus").textContent = "Saving...";
-
         try {
           const res = await fetch("/api/playlists", {
             method: "POST",
@@ -2360,14 +2589,9 @@
           }
           el("printerStatus").textContent = "Saved!";
           el("receiptStamp").textContent = "SAVED TO SPOTIFY";
-          el("resultSection").innerHTML = `
-            <div class="banner-body">
-              <strong>Playlist created!</strong> ${escapeHtml(data.name)} (${data.track_count} tracks)${data.cover_uploaded ? ` • Cover uploaded (${data.cover_size_kb} KB).` : "."}
-            </div>
-            ${data.url ? `<a class="btn btn-primary" href="${escapeHtml(data.url)}" target="_blank" rel="noreferrer">${SPOTIFY_SVG}Open in Spotify</a>` : ""}`;
+          el("resultSection").innerHTML = `<div class="banner-body"><strong>Playlist created!</strong> ${escapeHtml(data.name)} (${data.track_count} tracks)${data.cover_uploaded ? ` • Cover uploaded (${data.cover_size_kb} KB).` : "."}</div>${data.url ? `<a class="btn btn-primary" href="${escapeHtml(data.url)}" target="_blank" rel="noreferrer">${SPOTIFY_SVG}Open in Spotify</a>` : ""}`;
           el("resultSection").classList.remove("hidden");
         } catch (err) {
-          el("printerStatus").textContent = "Ready";
           showBanner(escapeHtml(err.message), "error");
         } finally {
           btn.disabled = false;
@@ -2407,28 +2631,20 @@
           const data = await res.json();
           state.auth = data;
           if (data.redirect_uri) el("redirectUriText").textContent = data.redirect_uri;
-
           const card = el("connectedAccountCard");
           if (data.authenticated && data.user) {
             const tail = data.custom_client_id_tail ? `••••${data.custom_client_id_tail}` : "App";
             el("heroStatusText").textContent = `Connected as ${data.user.display_name} (${data.auth_mode === "pkce" ? `Your App ${tail}` : "Server App"})`;
             el("headerConnectBtn").innerHTML = `${SPOTIFY_SVG}Connected`;
             card.classList.remove("hidden");
-            card.innerHTML = `
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-                <div>
-                  <strong>${escapeHtml(data.user.display_name)}</strong>
-                  <div style="font-size:12px;color:var(--muted);">PKCE session (${escapeHtml(tail)})</div>
-                </div>
-                <button type="button" class="btn btn-danger" id="logoutBtn" style="min-height:38px;padding:0 14px;">Disconnect</button>
-              </div>`;
+            card.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;"><div><strong>${escapeHtml(data.user.display_name)}</strong><div style="font-size:12px;color:var(--muted);">PKCE session (${escapeHtml(tail)})</div></div><button type="button" class="btn btn-danger" id="logoutBtn" style="min-height:38px;padding:0 14px;">Disconnect</button></div>`;
             el("logoutBtn").addEventListener("click", async () => {
               await fetch("/api/auth/logout", { method: "POST" });
               card.classList.add("hidden");
               loadAuthStatus();
             });
           } else {
-            el("heroStatusText").textContent = "Preview Mode • Works with or without Spotify Premium";
+            el("heroStatusText").textContent = "Preview Mode • Click any floating cue to play";
             el("headerConnectBtn").innerHTML = `${SPOTIFY_SVG}Use Your Premium`;
             card.classList.add("hidden");
           }
@@ -2454,9 +2670,9 @@
         }
       }
 
-      window.CineBeatsBlackHole?.init(el("blackHoleCanvas"));
+      renderOrbitCards();
       bindSpotlights();
-      renderFanCarousel();
+      buildHorizontalCards();
       renderReceipt({
         title: "Interstellar",
         year: "2014",
@@ -2467,6 +2683,7 @@
       });
       handleQueryParams();
       loadAuthStatus();
+      updateScrollScene();
     </script>
   </body>
 </html>

@@ -440,6 +440,14 @@ def black_hole_js() -> FileResponse:
     return FileResponse(js_path, media_type="application/javascript")
 
 
+@app.get("/audio-engine.js", include_in_schema=False)
+def audio_engine_js() -> FileResponse:
+    js_path = PUBLIC_DIR / "audio-engine.js"
+    if not js_path.exists():
+        raise HTTPException(status_code=404, detail="audio-engine.js not found.")
+    return FileResponse(js_path, media_type="application/javascript")
+
+
 @app.get("/api/health")
 def health(request: Request) -> dict[str, Any]:
     return {
