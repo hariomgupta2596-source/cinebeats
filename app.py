@@ -448,9 +448,9 @@ def audio_engine_js() -> FileResponse:
     return FileResponse(js_path, media_type="application/javascript")
 
 
-@app.get("/icon.png", include_in_schema=False)
-def icon_png() -> FileResponse:
-    return FileResponse(PUBLIC_DIR / "icon.png", media_type="image/png")
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon_ico() -> FileResponse:
+    return FileResponse(PUBLIC_DIR / "favicon.ico", media_type="image/x-icon")
 
 
 @app.get("/favicon.png", include_in_schema=False)
@@ -458,9 +458,9 @@ def favicon_png() -> FileResponse:
     return FileResponse(PUBLIC_DIR / "favicon.png", media_type="image/png")
 
 
-@app.get("/favicon.ico", include_in_schema=False)
-def favicon_ico() -> FileResponse:
-    return FileResponse(PUBLIC_DIR / "favicon.ico", media_type="image/x-icon")
+@app.get("/icon.png", include_in_schema=False)
+def icon_png() -> FileResponse:
+    return FileResponse(PUBLIC_DIR / "icon.png", media_type="image/png")
 
 
 @app.get("/apple-touch-icon.png", include_in_schema=False)

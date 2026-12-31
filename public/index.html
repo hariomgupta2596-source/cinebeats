@@ -4,10 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CineBeats — Every Great Film Deserves Its Score</title>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
-    <link rel="icon" type="image/png" sizes="512x512" href="/icon.png" />
-    <link rel="shortcut icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta property="og:image" content="/icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -180,10 +180,12 @@
         width: 32px;
         height: 32px;
         border-radius: 9px;
-        overflow: hidden;
+        background: #f6f4ef;
         display: grid;
         place-items: center;
-        flex-shrink: 0;
+        overflow: hidden;
+        padding: 2px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
       }
 
       .brand-mark img {
@@ -1523,7 +1525,7 @@
       <nav class="site-nav" aria-label="Primary navigation">
         <a class="brand-pill" href="#top">
           <span class="brand-mark">
-            <img src="/icon.png" alt="CineBeats logo" width="32" height="32" />
+            <img src="/icon.png" alt="CineBeats logo" />
           </span>
           <span>CineBeats</span>
         </a>
